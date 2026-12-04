@@ -4,7 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-Ingenting ennå.
+- **Ny rett:** hummus med krydret kjøttdeig og aubergine (godt.no).
 
 ## Vurderes for neste versjon
 
