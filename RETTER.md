@@ -31,6 +31,7 @@ Brukere sender forslag fra appen (Rettene → «Foreslå en rett til alle»). De
 
 | Dato | Rett i appen | Lenke | Merknad |
 |---|---|---|---|
+| 2026-12-04 | Hummus med krydret kjøttdeig og aubergine, `hummus` | https://www.godt.no/oppskrifter/smaarett/7749/hummus-med-krydret-kjoettdeig | Regnet om fra 4 til 5 porsjoner. Mengde chili og brød står ikke i oppskriften. |
 
 ## I appen
 
