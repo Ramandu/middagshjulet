@@ -4,7 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-Ingenting ennå.
+- **«Flytt» i datorekkefølge:** dagene sorteres ikke lenger med raske retter først, så i dag kan ikke havne midt i lista.
 
 ## Vurderes for neste versjon
 
