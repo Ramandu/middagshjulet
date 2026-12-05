@@ -8,6 +8,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 - **Ny pakkestørrelse under Skapet:** knappen «Ny pakkestørrelse» med navnefelt og forslag fra varene i rettene. Før kunne nye bare legges til fra handlelista.
 - **«Endre varer»:** knappen på handlelista het «Flytt varer», men brukes også til «Til skapet» og «Pakke».
 - **Hjelp:** «?» øverst til høyre åpner «Hvor finner vi hva?», med sammenfoldede deler for ukeplanen, handlelista, skapet, rettene og oppsettet (`HELP` i `index.html`, oppdateres når knapper endres). Nederst en knapp til tilbakemeldingsskjemaet.
+- **Medlemskort steg for steg:** vinduet for nytt kort forklarer at appen ikke skanner selv, og hvordan tall eller tekst fra en skanner-app legges inn.
 
 ## Vurderes for neste versjon
 
@@ -38,7 +39,11 @@ Rundt 100 varer i de innebygde rettene står i pakninger (pose, pakke, potte, be
 - De 20 rettene uten lenke trenger skjermbilde eller innlimt ingrediensliste.
 
 ### Skanner for medlemskort
-En skanneknapp der telefonen støtter det (`BarcodeDetector`, bl.a. Chrome på Android), så man slipper å skrive inn eller lime inn innholdet. Safari på iPhone støtter det ikke, så inntasting må finnes uansett.
+En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner trodde de skulle skanne i appen eller bare skrive medlemsnummeret.
+
+- `BarcodeDetector` er innebygd i Chrome på Android, men finnes ikke i Safari på iPhone.
+- For at det skal virke på iPhone også, trengs et skannebibliotek (f.eks. ZXing) lagt i `web/vendor/`, som leser kamerabildet. Det må klare både QR og PDF417 (Trumf).
+- Inntasting og innliming må finnes uansett.
 
 ## Kanskje
 

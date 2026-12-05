@@ -58,6 +58,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .top{display:flex;flex-direction:column;gap:10px}
 .top .sub{color:var(--muted);margin:0}
+.kortsteps{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.kortsteps ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.kortsteps li{color:var(--muted)}
+.kortsteps li b{color:var(--ink)}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .helpbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:800 20px/1 var(--display);cursor:pointer}
 .helpbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -952,7 +956,8 @@ const NEWS = [
     ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.'],
     ['Ny pakkestørrelse under Skapet', 'Under Skapet → Pakkestørrelser kan dere nå legge til en ny pakkestørrelse direkte. Velg varen fra forslagene, så får den samme navn som på handlelista.'],
     ['«Flytt varer» heter nå «Endre varer»', 'Knappen på handlelista der dere velger avdeling, legger varer i skapet og setter pakkestørrelse, heter nå «Endre varer».'],
-    ['Hjelp', 'Trykk på spørsmålstegnet øverst til høyre for å se hvor dere finner ting i appen, f.eks. pakkestørrelser, flytting av middager og fryseren.']]},
+    ['Hjelp', 'Trykk på spørsmålstegnet øverst til høyre for å se hvor dere finner ting i appen, f.eks. pakkestørrelser, flytting av middager og fryseren.'],
+    ['Tydeligere om medlemskort', 'Når dere legger til et medlemskort, står det nå steg for steg hvordan dere får strekkoden inn: skriv inn tallene, eller skann kortet med en annen app og lim inn teksten.']]},
   {id:'2026-12-05', title:'5. desember', items:[
     ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
     ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
@@ -1012,7 +1017,7 @@ const HELP = [
     ['Endre varer', 'Trykk «Endre varer» øverst på lista. Da kan dere velge avdeling, legge en vare i skapet («Til skapet») og sette pakkestørrelse («Pakke»).'],
     ['Påfyll', 'Holder ikke en ferskvare hele uka, trykk «→ Påfyll» på den i storhandelslista.'],
     ['Fra fryseren', 'Ligger noe i fryseren som en rett trenger, står det øverst på lista. Trykk «Bruk fra fryseren», så kommer det ikke på lista.'],
-    ['Medlemskort', 'Ligger nederst under handlelista. Trykk på kortet for å vise strekkoden i butikken.']]],
+    ['Medlemskort', 'Ligger nederst under handlelista. Appen skanner ikke selv: skriv inn tallene under strekkoden, eller skann kortet med en skanner-app og lim inn teksten. Trykk på kortet i butikken for å vise strekkoden.']]],
   ['Skapet', [
     ['Noe er tomt', 'Søk opp varen øverst i Skapet og trykk på den, så kommer den på handlelista. Finnes den ikke, kan dere legge den til.'],
     ['Hyllene', 'Det dere pleier å ha hjemme. Står en vare her, kommer den under «Sjekk i skapet» i stedet for på handlelista.'],
@@ -1397,7 +1402,7 @@ function kortLabel(k){ return k.n+(k.who?' · '+k.who:''); }
 function renderKort(){
   const L = kortList();
   if(L.length && !window.bwipjs && !kortLoading) setTimeout(()=>{ kortLib().catch(()=>{}); }, 1500);
-  return '<div class="card kortcard"><div class="cardhead"><h2>Medlemskort</h2>'+(L.length?'':'<p class="note">Legg inn Coop, Trumf eller andre kort, så kan dere vise strekkoden i kassen rett fra handlelista.</p>')+'</div>'+
+  return '<div class="card kortcard"><div class="cardhead"><h2>Medlemskort</h2>'+(L.length?'':'<p class="note">Legg inn Coop, Trumf eller andre kort, så kan dere vise strekkoden i kassen rett fra handlelista. Appen kan ikke skanne kortet selv. Dere skriver inn tallene under strekkoden, eller limer inn det en skanner-app leser.</p>')+'</div>'+
     '<div class="pantry">'+L.map(k=>'<button class="kortbtn" type="button" data-kort="'+k.id+'"><b>'+esc(k.n)+'</b>'+(k.who?'<small>'+esc(k.who)+'</small>':'')+'</button>').join('')+
     '<button class="pchip" type="button" data-kortedit="new">＋ Legg til kort</button></div></div>';
 }
@@ -1422,10 +1427,13 @@ function renderKortEdit(el){
     '<label class="field">Butikk eller kjede<input id="kort-n" value="'+esc(k.n)+'" placeholder="F.eks. Coop" autocomplete="off"></label>'+
     (isNew ? '<div class="secchips">'+KORT_FORSLAG.map(n=>'<button type="button" class="pchip small" data-kortn="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>' : '')+
     '<label class="field">Hvem kortet tilhører (valgfritt)<input id="kort-who" value="'+esc(k.who||'')+'" placeholder="F.eks. Kari" autocomplete="off"></label>'+
+    '<div class="kortsteps"><b>Slik får dere strekkoden inn</b><ol>'+
+      '<li><b>Tall under strekkoden?</b> Skriv inn alle tallene akkurat slik de står. Medlemsnummeret alene er ikke alltid det samme.</li>'+
+      '<li><b>Firkantet eller avlang kode uten tall</b> (QR eller PDF417)? Appen kan ikke skanne selv. Skann kortet med en skanner-app på telefonen, kopier teksten den viser og lim den inn i feltet under. Velg samme format som skanner-appen viser.</li></ol></div>'+
     '<label class="field">Innholdet i strekkoden<textarea id="kort-v" rows="3" autocomplete="off" spellcheck="false" placeholder="Tallene under strekkoden, eller teksten en skanner-app viser">'+esc(k.v)+'</textarea></label>'+
     '<label class="field">Format<select class="secsel" id="kort-f"><option value=""'+(UI.kortF?'':' selected')+'>Finn ut selv ('+esc(kortFName(kortGuess(k.v)))+')</option>'+KORT_F.map(o=>'<option value="'+o[0]+'"'+(UI.kortF===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>'+
     '<div class="kortbox" id="kort-prev"></div>'+
-    '<p class="note">Står det bare tall under strekkoden, skriver du dem inn, så finner appen formatet. Nyere kort har ofte en mer sammensatt kode, f.eks. PDF417 eller QR. Skann da kortet med en skanner-app som viser innholdet og formatet, lim inn innholdet her og velg samme format. Strekkoder som skifter hele tiden i butikkens egen app, kan ikke kopieres.</p>'+
+    '<p class="note">Sjekk at strekkoden over ser ut som den på kortet. Strekkoder som skifter hele tiden i butikkens egen app, kan ikke kopieres.</p>'+
     '<div class="tools"><span class="right"><button class="btn primary" type="button" data-submit>Lagre</button></span>'+(isNew?'':'<span class="right"><button class="btn small" type="button" data-kortdel="'+k.id+'">Slett kortet</button></span>')+'</div>'+
     '</form></div>';
   setTimeout(kortPreview, 0);
