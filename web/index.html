@@ -746,9 +746,11 @@ function pantryResults(){
 }
 function renderPacks(){
   const P = S.basis.pack||{}; const l = Object.keys(P).filter(k=>P[k]&&P[k].q>0).map(k=>P[k]).sort((a,b)=>a.n.localeCompare(b.n,'nb'));
-  return '<div class="card"><div class="cardhead"><h2>Pakkestørrelser</h2><p class="note">'+(l.length ? 'Handlelista runder opp til hele pakker for disse varene.' : 'Ingen ennå. Trykk «Flytt varer» på handlelista og så «Pakke» på en vare.')+'</p></div>'+
-    (l.length ? '<ul class="items" style="padding:0 14px 8px">'+l.map(x=>'<li class="item"><button class="nm linkish" style="flex:1;font-weight:400" data-pack="'+esc(x.n)+'|'+esc(x.u)+'">'+esc(x.n)+'</button><span class="q">1 '+esc(x.e)+' = '+esc(qtyStr(x.q,x.u))+'</span><button class="x" data-packdel="'+esc(x.n)+'" aria-label="Fjern pakkestørrelsen for '+esc(x.n)+'">×</button></li>').join('')+'</ul>' : '<div style="height:6px"></div>')+'</div>';
+  return '<div class="card"><div class="cardhead"><h2>Pakkestørrelser</h2><p class="note">'+(l.length ? 'Handlelista runder opp til hele pakker for disse varene.' : 'Ingen ennå. Legg til en her, eller trykk «Flytt varer» på handlelista og så «Pakke» på en vare.')+'</p></div>'+
+    (l.length ? '<ul class="items" style="padding:0 14px 8px">'+l.map(x=>'<li class="item"><button class="nm linkish" style="flex:1;font-weight:400" data-pack="'+esc(x.n)+'|'+esc(x.u)+'">'+esc(x.n)+'</button><span class="q">1 '+esc(x.e)+' = '+esc(qtyStr(x.q,x.u))+'</span><button class="x" data-packdel="'+esc(x.n)+'" aria-label="Fjern pakkestørrelsen for '+esc(x.n)+'">×</button></li>').join('')+'</ul>' : '')+'<div class="form" style="padding-top:0"><div><button class="btn" type="button" data-pack="|">Ny pakkestørrelse</button></div></div></div>';
 }
+// Varenavn fra rettene, så en ny pakkestørrelse får samme navn som på handlelista.
+function itemNames(){ const m={}; const all=allDishes(); Object.keys(all).forEach(id=>(all[id].i||[]).forEach(r=>{ const k=String(r[0]).toLowerCase(); if(!m[k]) m[k]=r[0]; })); return m; }
 function renderStore(){
   const o = secOrder(); const offN = Object.keys(S.basis.secOff||{}).filter(k=>S.basis.secOff[k]).length;
   const row = (k,i)=> UI.secEdit===k
@@ -937,7 +939,8 @@ function renderAdd(el){
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
   {id:'2026-12-06', title:'Neste versjon', items:[
-    ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.']]},
+    ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.'],
+    ['Ny pakkestørrelse under Skapet', 'Under Skapet → Pakkestørrelser kan dere nå legge til en ny pakkestørrelse direkte. Velg varen fra forslagene, så får den samme navn som på handlelista.']]},
   {id:'2026-12-05', title:'5. desember', items:[
     ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
     ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
@@ -1022,8 +1025,10 @@ function renderPackEdit(el){
   const parts = UI.pack.split('|'); const n = parts[0]; const cu = parts[1]||''; const pk = packOf(n);
   const u = pk ? pk.u : (PACK_U.indexOf(cu)>=0 ? cu : 'g'); const e = pk ? pk.e : (PACK_E.indexOf(cu)>=0 ? cu : 'pose');
   el.className='sheet'; el.hidden=false;
-  el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Pakkestørrelse"><div class="shead"><div class="row"><h2>'+esc(n)+'</h2><button class="btn small" data-close>Avbryt</button></div><p class="note">Hvor mye er det i én pakke der dere handler? Da runder handlelista opp til hele pakker etter at hele ukas behov er lagt sammen.</p></div>'+
+  const names = n ? null : Object.values(itemNames()).sort((a,b)=>a.localeCompare(b,'nb'));
+  el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Pakkestørrelse"><div class="shead"><div class="row"><h2>'+(n ? esc(n) : 'Ny pakkestørrelse')+'</h2><button class="btn small" data-close>Avbryt</button></div><p class="note">Hvor mye er det i én pakke der dere handler? Da runder handlelista opp til hele pakker etter at hele ukas behov er lagt sammen.</p></div>'+
     '<form class="form edlist" data-packform>'+
+    (n ? '' : '<input id="pack-n" class="search" list="pack-names" placeholder="Vare, f.eks. Spinat, fersk" aria-label="Vare" autocomplete="off"><datalist id="pack-names">'+names.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><p class="note">Bruk samme navn som på handlelista. Forslagene kommer fra rettene.</p>')+
     '<div class="packrow"><span>1</span><select class="secsel" id="pack-e" aria-label="Pakning">'+PACK_E.map(x=>'<option value="'+x+'"'+(x===e?' selected':'')+'>'+x+'</option>').join('')+'</select><span>=</span>'+
     '<input id="pack-q" type="number" inputmode="decimal" min="0" step="any" value="'+(pk?String(pk.q).replace('.',','):'')+'" placeholder="200" aria-label="Mengde i én pakke">'+
     '<select class="secsel" id="pack-u" aria-label="Mål">'+PACK_U.map(x=>'<option value="'+x+'"'+(x===u?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
@@ -1798,7 +1803,7 @@ document.addEventListener('click', e=>{
     setWeek(w2,{day:{[b]:ovVal(w2,b,id,null,had)}});
     toast(all[id].n+' er flyttet til '+dTxt+(had ? freshWarn(id, DAYLONG[b]) : '')); return; }
   if(t.dataset.flyttreset!=null){ const w=+t.dataset.flyttreset; const p={}; for(let d=0;d<7;d++) if((weekDoc(w).day||{})[d]) p[d]=null; UI.move=null; setWeek(w,{day:p}); toast('Uke '+(w+1)+' følger planen igjen.'); return; }
-  if(t.dataset.pack){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.pack=t.dataset.pack; render(); const q=document.getElementById('pack-q'); if(q) q.focus({preventScroll:true}); return; }
+  if(t.dataset.pack){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.pack=t.dataset.pack; render(); const q=document.getElementById('pack-n')||document.getElementById('pack-q'); if(q) q.focus({preventScroll:true}); return; }
   if(t.dataset.topantry){ const n=t.dataset.topantry;
     const off = BASIS.find(b=>b[1].toLowerCase()===n.toLowerCase() && (S.basis.basisOff||{})[b[0]]);
     if(off) write('app/basis',{basisOff:{[off[0]]:null}, low:{[off[0]]:false}});
@@ -1884,7 +1889,9 @@ function handleForm(f){
   if(f.hasAttribute('data-forslagform')){ forslagSend(); return; }
   if(f.hasAttribute('data-fbform')){ feedbackSend(); return; }
   if(frysForm(f)) return;
-  if(f.hasAttribute('data-packform')){ const n=UI.pack.split('|')[0]; const q=parseFloat(String(document.getElementById('pack-q').value).replace(',','.'));
+  if(f.hasAttribute('data-packform')){ let n=UI.pack.split('|')[0];
+    if(!n){ const raw=(document.getElementById('pack-n').value||'').trim(); if(!raw){ toast('Skriv hvilken vare det gjelder.'); return; } n = itemNames()[raw.toLowerCase()] || raw; }
+    const q=parseFloat(String(document.getElementById('pack-q').value).replace(',','.'));
     if(!(q>0)){ toast('Skriv hvor mye som er i én pakke.'); return; }
     const pk={n:n, q:q, u:document.getElementById('pack-u').value, e:document.getElementById('pack-e').value};
     UI.pack=null; write('app/basis',{pack:{[n.toLowerCase()]:pk}}); return; }
