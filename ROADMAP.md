@@ -4,7 +4,8 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-- **Ny rett:** hummus med krydret kjøttdeig og aubergine (godt.no).
+- **Ny rett:** hummus med krydret kjøttdeig og aubergine (godt.no). Tahini og granateplemolasse i standardskapet.
+- **Flytt til uka før:** «Flytt» viser også dagene i uka før som ikke er passert (f.eks. søndagsmiddagen til lørdag). «Ta med dobbel porsjon» (på som standard) flytter doblingen med retten når den nye dagen er før restedagen (`dbl` i dagoverstyringen).
 
 ## Vurderes for neste versjon
 

@@ -384,11 +384,13 @@ const D = {
 };
 function baseAt(w,d){ const b=S.plan.base; return (b&&b[w]&&b[w][d])||'rest'; }
 function isQuickDay(d){ return !!(CFG.quick&&CFG.quick[d]); }
-function dayNote(w,d){ const parts=[]; const pp=servingsAt(w,d); if(pp!==CFG.servings) parts.push('Til '+pp); if(d===CFG.doubleDay && doubleOn(w) && dishAt(w,d)!=='rest') parts.push('Lag dobbel porsjon'); if(CFG.notes&&CFG.notes[d]) parts.push(CFG.notes[d]); return parts.join(' · '); }
+function dayNote(w,d){ const parts=[]; const pp=servingsAt(w,d); if(pp!==CFG.servings) parts.push('Til '+pp); if(isDouble(w,d) && dishAt(w,d)!=='rest') parts.push('Lag dobbel porsjon'); if(CFG.notes&&CFG.notes[d]) parts.push(CFG.notes[d]); return parts.join(' · '); }
 const SHORT_RE = /koriander|spinat|salat|basilikum|bønnespirer|vårløk|persille|ruccola/i;
 function minutes(t){ if(!t) return 0; const h=(t.match(/(\d+)\s*t\b/)||[])[1]; const m=(t.match(/(\d+)\s*min/)||[])[1]; return (h?+h*60:0)+(m?+m:0); }
 function isQuick(d){ const m=minutes(d.t); return d.tags && d.tags.indexOf('rest')<0 && m>0 && m<=(CFG.maxMin||25); }
 function doubleOn(w){ return CFG.doubleDay>=0 && CFG.restDay>=0 && planAt(w,CFG.restDay)==='rest'; }
+// Dobbel porsjon følger dagen. Er middagen flyttet med «Ta med dobbel porsjon», sier dagen selv fra (dbl: 1 eller 0).
+function isDouble(w,d){ const o=dayOv(w,d); if(o && o.dbl!=null) return !!o.dbl; return d===CFG.doubleDay && doubleOn(w); }
 const FASTE = [['melk','Melk','m'],['brod','Brød','b'],['egg','Egg, 18 stk','m'],['smor','Smør eller margarin','m'],['palegg','Pålegg (ost, leverpostei, skinke)','m'],['frukt','Frukt (bananer, epler, klementiner)','g'],['yoghurt','Yoghurt','m'],['knekke','Knekkebrød','b']];
 const GROUPS = [['krydder','Krydder'],['flytende','Oljer, eddik og sauser'],['torr','Ris, pasta, mel og bakst'],['belg','Bønner og linser'],['fro','Frø, nøtter og søtt'],['hermetikk','Hermetikk og buljong'],['kjol','Kjøleskap og bod'],['annet','Husholdning og annet']];
 const GNAME = Object.fromEntries(GROUPS);
@@ -513,7 +515,9 @@ function planAt(w,d){ const k = S.plan.swaps[w+'-'+d]; const all = allDishes(); 
 function dayOv(w,d){ const o=(weekDoc(w).day||{})[d]; return o && o.id && allDishes()[o.id] ? o : null; }
 function dishAt(w,d){ const o=dayOv(w,d); return o ? o.id : planAt(w,d); }
 function dayFrom(w,d){ const o=dayOv(w,d); return o && o.from!=null ? o.from : d; }
-function ovVal(w,d,id,from,had,note,frys){ if(id===planAt(w,d) && (from==null || from===d) && !had && !frys) return null; return {id:id, from:from==null?null:from, had:had?1:null, note:note||null, frys:frys&&frys.length?frys:null}; }
+function ovVal(w,d,id,from,had,note,frys,dbl){ if(dbl===undefined){ const o=(weekDoc(w).day||{})[d]; dbl = o && o.dbl!=null ? o.dbl : null; } if(id===planAt(w,d) && (from==null || from===d) && !had && !frys && dbl==null) return null; return {id:id, from:from==null?null:from, had:had?1:null, note:note||null, frys:frys&&frys.length?frys:null, dbl:dbl==null?null:(dbl?1:0)}; }
+function dblDays(w){ return [0,1,2,3,4,5,6].filter(d=>isDouble(w,d) && dishAt(w,d)!=='rest'); }
+function prevWeekOf(w){ const w0=(w+3)%4; return absFor(w0)===absFor(w)-1 ? w0 : -1; }
 function nextWeekOf(w){ const w2=(w+1)%4; return absFor(w2)===absFor(w)+1 ? w2 : -1; }
 function freshOf(id){ const x=allDishes()[id]; return x ? (x.i||[]).filter(r=>r[4]).map(r=>r[0]) : []; }
 function freshWarn(id, dayTxt){ const f=freshOf(id); return f.length ? ' Ferskvarer: '+f.join(', ')+'. Frys dem hvis de ikke holder til '+dayTxt+'.' : ''; }
@@ -541,7 +545,7 @@ function secSelect(id, val, attrs){ return '<select id="'+id+'" class="secsel" '
 function basisList(){ const off=S.basis.basisOff||{}; const l = BASIS.filter(b=>!off[b[0]]).map(b=>({id:b[0],n:b[1],g:b[2]})); for(const k in S.basis.basisAdd){ const v=S.basis.basisAdd[k]; if(v) l.push({id:k,n:v.n,g:v.g||guessGroup(v.n),custom:1}); } return l; }
 function pantryByName(n){ const l=n.trim().toLowerCase(); return basisList().find(b=>b.n.toLowerCase()===l); }
 function pantryNames(){ const m={}; basisList().forEach(b=>{ m[b.n.toLowerCase()]=b; }); return m; }
-function skapNeeds(w, days){ const dishOn=dishScaler(); const out={}; const PN=pantryNames(); for(let d=0; d<7; d++){ if(days && days.indexOf(d)<0) continue; const dish=dishOn(w,d); if(!dish) continue; const ov=dayOv(w,d); if(ov && ov.had) continue; const fz=((ov&&ov.frys)||[]).concat(frysUsed(weekDoc(w), d)); const mult=(d===CFG.doubleDay&&doubleOn(w))?2:1; (dish.k||[]).concat((dish.i||[]).filter(r=>PN[r[0].toLowerCase()])).forEach(r=>{ if(fz.length && fz.some(n=>frysMatch(n, r[0]))) return; const key=r[0].toLowerCase(); const o=out[key]||(out[key]={n:r[0],parts:{},for:[]}); if(r[1]!=null){ o.parts[r[2]]=(o.parts[r[2]]||0)+r[1]*mult; } if(o.for.indexOf(DAYN[d])<0) o.for.push(DAYN[d]); }); } return out; }
+function skapNeeds(w, days){ const dishOn=dishScaler(); const out={}; const PN=pantryNames(); for(let d=0; d<7; d++){ if(days && days.indexOf(d)<0) continue; const dish=dishOn(w,d); if(!dish) continue; const ov=dayOv(w,d); if(ov && ov.had) continue; const fz=((ov&&ov.frys)||[]).concat(frysUsed(weekDoc(w), d)); const mult=isDouble(w,d)?2:1; (dish.k||[]).concat((dish.i||[]).filter(r=>PN[r[0].toLowerCase()])).forEach(r=>{ if(fz.length && fz.some(n=>frysMatch(n, r[0]))) return; const key=r[0].toLowerCase(); const o=out[key]||(out[key]={n:r[0],parts:{},for:[]}); if(r[1]!=null){ o.parts[r[2]]=(o.parts[r[2]]||0)+r[1]*mult; } if(o.for.indexOf(DAYN[d])<0) o.for.push(DAYN[d]); }); } return out; }
 function needQty(o){ return Object.keys(o.parts).map(u=>qtyStr(o.parts[u],u)).join(' + '); }
 function toggleLowByName(n){ const b=pantryByName(n); if(b){ write('app/basis',{low:{[b.id]:!S.basis.low[b.id]}}); } else { const id='u'+Date.now().toString(36); write('app/basis',{basisAdd:{[id]:{n:n,g:guessGroup(n)}}, low:{[id]:true}}); } }
 
@@ -562,7 +566,7 @@ function buildList(w, days, incl){
       if(fz.length && fz.some(n=>frysMatch(n, r[0]))) return; // tas fra fryseren
       const late = r[4] && d>=3;
       const target = (CFG.padDay>=0 && r[4] && dd>CFG.padDay && SHORT_RE.test(r[0])) ? 'paafyll' : 'stor';
-      const mult = (d===CFG.doubleDay && doubleOn(w)) ? 2 : 1; // dobbel porsjon følger dagen, ikke retten: restene er til restedagen
+      const mult = isDouble(w,d) ? 2 : 1; // dobbel porsjon følger dagen, ikke retten: restene er til restedagen
       add(target, 'i|'+r[0]+'|'+r[2], {n:r[0], q:r[1]==null?null:r[1]*mult, u:r[2], s:dishSec(r), for:[DAYN[d]+(mult>1?' ×2':'')], tag:(late && target==='stor') ? 'sjekk dato' : undefined, fresh:r[4]?1:0});
     });
   }
@@ -699,7 +703,7 @@ function renderWeek(w){
   const dayChips = '<div class="daypick" role="group" aria-label="Handle til dager"><span class="note">Handle til:</span><button class="dchip" data-day="all" aria-pressed="'+!days+'">Hele uka</button>'+DAYN.map((dn,d)=>{ const date=addDays(ws,d); const isT=+date===+today; const dish=all[dishAt(w,d)]; return '<button class="dchip'+(isT?' istoday':'')+'" data-day="'+d+'" aria-pressed="'+!!UI.days[d]+'" title="'+esc(dish?dish.n:'')+'">'+dn+'<small>'+(isT?'i dag':fmt(date))+'</small></button>'; }).join('')+'</div>';
   const segHint = days ? '<p class="note">Viser varene til '+esc(daysLabel(days))+'. '+(UI.dayExtras?'Faste ukevarer og det som er tomt i skapet er tatt med.':'Faste ukevarer og det som er tomt i skapet er skjult.')+' <button class="linkish" data-dayextras>'+(UI.dayExtras?'Skjul dem':'Ta dem med')+'</button></p>' : UI.seg==='paafyll'
     ? '<p class="note">Kortholdbare ting, som fersk koriander, spinat og salat, til retter senere i uka, og det dere har merket som tomt i skapet etter storhandelen. Holder datoen til dagen retten skal lages, kan dere like gjerne kjøpe dem på handledagen.</p>'
-    : '<p class="note">Alt til uka'+(doubleOn(w)?' ('+DAYLONG[CFG.doubleDay]+'sretten er doblet, så det blir rester til '+DAYLONG[CFG.restDay]+')':'')+', faste ukevarer og det dere har merket som tomt i skapet. Varer merket «sjekk dato» brukes sent i uka. Velg en pakke med dato som holder til den dagen.</p>';
+    : '<p class="note">Alt til uka'+(dblDays(w).length?' ('+dblDays(w).map(d=>DAYLONG[d]).join('s- og ')+'sretten er doblet, så det blir rester til '+DAYLONG[CFG.restDay]+')':'')+', faste ukevarer og det dere har merket som tomt i skapet. Varer merket «sjekk dato» brukes sent i uka. Velg en pakke med dato som holder til den dagen.</p>';
   return '<section class="panel" aria-labelledby="h-w'+w+'">'+
     '<div class="weekhead"><h2 id="h-w'+w+'">Uke '+(w+1)+'</h2><span class="dates">'+DAYN[0].toLowerCase()+' '+fmt(ws)+' – '+DAYN[6].toLowerCase()+' '+fmt(addDays(ws,6))+'</span></div>'+
     '<div class="balance">'+(cnt.veg?'<span class="chip c-veg">'+cnt.veg+' vegetar</span>':'')+(cnt.fisk?'<span class="chip c-fisk">'+cnt.fisk+' fisk</span>':'')+'</div>'+
@@ -933,7 +937,8 @@ function renderAdd(el){
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
   {id:'2026-11-28', title:'Neste versjon', items:[
-    ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».']]},
+    ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
+    ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
   {id:'2026-11-27', title:'27. november', items:[
     ['Meld fra om feil og ønsker', 'Under Oppsett kan dere melde fra om noe som ikke virker, eller ønske dere noe nytt. Der står også hvilken versjon av appen dere har.'],
     ['Bruk det som ligger i fryseren', 'Ligger det noe i fryseren som en rett i uka trenger, står det «Fra fryseren» øverst på handlelista. Trykk «Bruk fra fryseren», så kommer det ikke på lista. På handledagen sier feltet øverst også fra.'],
@@ -1026,19 +1031,26 @@ function renderPackEdit(el){
 }
 function renderMove(el){
   const [w,a] = UI.move.split('-').map(Number); const all = allDishes(); const aid = dishAt(w,a); const A = all[aid];
+  const past = (ww,d) => +addDays(weekStart(ww),d) < +today;
   const row = (ww,d,attr) => { const id=dishAt(ww,d); const x=all[id]; const date=addDays(weekStart(ww),d);
-    return '<button class="opt" type="button" '+attr+'><span class="dish"><span class="name">'+DAYN[d]+' '+fmt(date)+': '+esc(x.n)+'</span><span class="meta">'+(isQuick(x)?'<span class="chip c-veg">Maks '+(CFG.maxMin||25)+' min</span>':'')+(x.t?'<span>'+esc(x.t)+'</span>':'')+(dayOv(ww,d)?'<span>endret denne uka</span>':'')+'</span></span><span class="used">Bytt plass</span></button>'; };
-  let days = [0,1,2,3,4,5,6].filter(d=>d!==a);
+    return '<button class="opt" type="button" '+attr+'><span class="dish"><span class="name">'+DAYN[d]+' '+fmt(date)+(+date===+today?' · i dag':'')+': '+esc(x.n)+'</span><span class="meta">'+(isQuick(x)?'<span class="chip c-veg">Maks '+(CFG.maxMin||25)+' min</span>':'')+(x.t?'<span>'+esc(x.t)+'</span>':'')+(dayOv(ww,d)?'<span>endret denne uka</span>':'')+'</span></span><span class="used">Bytt plass</span></button>'; };
+  let days = [0,1,2,3,4,5,6].filter(d=>d!==a && !past(w,d));
   const quickFirst = aid!=='rest' && !isQuick(A);
   if(quickFirst) days = days.filter(d=>isQuick(all[dishAt(w,d)])).concat(days.filter(d=>!isQuick(all[dishAt(w,d)])));
+  const w0 = prevWeekOf(w); const before = w0>=0 ? [0,1,2,3,4,5,6].filter(d=>!past(w0,d)) : [];
   const w2 = nextWeekOf(w);
   const anyOv = [0,1,2,3,4,5,6].some(d=>dayOv(w,d));
+  const dbl = aid!=='rest' && isDouble(w,a); const dblOn = dbl && UI.moveDbl!==false;
   el.className='sheet'; el.hidden=false;
   el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Flytt middagen"><div class="shead"><div class="row"><h2>Flytt '+esc(A.n)+'</h2><button class="btn small" data-close>Avbryt</button></div>'+
-    '<p class="note">Fra '+DAYLONG[a]+' '+fmt(addDays(weekStart(w),a))+' Gjelder bare denne uka. Neste runde kommer den vanlige planen tilbake.</p></div>'+
+    '<p class="note">Fra '+DAYLONG[a]+' '+fmt(addDays(weekStart(w),a))+' Gjelder bare denne uka. Neste runde kommer den vanlige planen tilbake.</p>'+
+    (dbl ? '<button class="pchip small" type="button" data-flyttdbl style="align-self:flex-start" aria-pressed="'+dblOn+'">Ta med dobbel porsjon</button>'+
+      '<p class="note">'+(dblOn ? 'Bytter retten plass med en dag før '+DAYLONG[CFG.restDay]+', lages den dobbelt der, så det blir rester til '+DAYLONG[CFG.restDay]+'.' : 'Det som kommer på '+DAYLONG[a]+', lages dobbelt.')+'</p>' : '')+'</div>'+
     '<div class="list">'+
-    '<div class="movehead"><h3>Bytt plass med en dag denne uka</h3><p class="note">'+(quickFirst?'Lite tid? De raske rettene står først. ':'')+(doubleOn(w) ? 'Det som står på '+DAYLONG[CFG.doubleDay]+', lages dobbelt, så det blir rester til '+DAYLONG[CFG.restDay]+'. Ellers blir handlelista den samme.' : 'Handlelista blir den samme, for varene er de samme.')+'</p></div>'+
-    days.map(d=>row(w,d,'data-flyttil="'+w+'|'+d+'"')).join('')+
+    (before.length ? '<div class="movehead"><h3>Bytt plass med en dag før, i Uke '+(w0+1)+'</h3><p class="note">Varene til '+esc(A.n)+' kommer på handlelista for Uke '+(w0+1)+'. Varene til den andre retten er kjøpt, og kommer ikke på lista igjen.</p></div>'+
+      before.map(d=>row(w0,d,'data-flyttil="'+w0+'|'+d+'"')).join('') : '')+
+    (days.length ? '<div class="movehead"><h3>Bytt plass med en dag denne uka</h3><p class="note">'+(quickFirst?'Lite tid? De raske rettene står først. ':'')+'Handlelista blir den samme, for varene er de samme.</p></div>'+
+      days.map(d=>row(w,d,'data-flyttil="'+w+'|'+d+'"')).join('') : '')+
     (w2>=0 && aid!=='rest' ? '<div class="movehead"><h3>Ikke denne uka: utsett til Uke '+(w2+1)+'</h3><p class="note">Retten tar plassen til den som står der. Den hoppes over denne runden.</p>'+
       '<button class="pchip small" type="button" data-flytthad aria-pressed="'+(UI.moveHad!==false)+'">Varene er allerede kjøpt</button>'+
       '<p class="note">'+(UI.moveHad!==false ? 'Varene kommer ikke på handlelista for Uke '+(w2+1)+'.' : 'Varene kommer på handlelista for Uke '+(w2+1)+'.')+'</p></div>'+
@@ -1765,13 +1777,21 @@ document.addEventListener('click', e=>{
   if(t.dataset.feedback){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.feedback=t.dataset.feedback; render(); const i=document.getElementById('fb-hva'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.fbtype){ UI.feedback=t.dataset.fbtype; render(); return; }
   if(t.hasAttribute('data-forslag')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.forslag=true; render(); const i=document.getElementById('fs-lenke'); if(i) i.focus({preventScroll:true}); return; }
-  if(t.dataset.flytt){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.moveHad=true; UI.move=t.dataset.flytt; render(); return; }
+  if(t.dataset.flytt){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.moveHad=true; UI.moveDbl=true; UI.move=t.dataset.flytt; render(); return; }
+  if(t.hasAttribute('data-flyttdbl')){ UI.moveDbl = UI.moveDbl===false; render(); return; }
   if(t.hasAttribute('data-flytthad')){ UI.moveHad = UI.moveHad===false; render(); return; }
-  if(t.dataset.flyttil){ const [w,b]=t.dataset.flyttil.split('|').map(Number); const a=+UI.move.split('-')[1]; UI.move=null;
-    const A={id:dishAt(w,a), from:dayFrom(w,a), had:!!(dayOv(w,a)||{}).had}, B={id:dishAt(w,b), from:dayFrom(w,b), had:!!(dayOv(w,b)||{}).had};
-    setWeek(w,{day:{[a]:ovVal(w,a,B.id,B.from,B.had), [b]:ovVal(w,b,A.id,A.from,A.had)}});
-    const all=allDishes(); const later = b>a ? A.id : B.id; const laterDay = DAYLONG[Math.max(a,b)];
-    toast(all[A.id].n+' er flyttet til '+DAYLONG[b]+', og '+all[B.id].n+' til '+DAYLONG[a]+'.'+freshWarn(later, laterDay)); return; }
+  if(t.dataset.flyttil){ const [wb,b]=t.dataset.flyttil.split('|').map(Number); const [wa,a]=UI.move.split('-').map(Number); UI.move=null;
+    const same = wa===wb; const oa=dayOv(wa,a)||{}, ob=dayOv(wb,b)||{};
+    // Samme uke: varene er de samme. Til en uke før: retten flyttes fram og må handles i den uka, den andre retten er handlet.
+    const A={id:dishAt(wa,a), from:same?dayFrom(wa,a):null, had:same?!!oa.had:false}, B={id:dishAt(wb,b), from:same?dayFrom(wb,b):null, had:same?!!ob.had:true};
+    // Dobbel porsjon følger med bare til en dag før restedagen, ellers blir det ikke rester til den.
+    const restDate = addDays(weekStart(wa), CFG.restDay + (CFG.restDay>a ? 0 : 7));
+    const dbl = A.id!=='rest' && isDouble(wa,a) && UI.moveDbl!==false && CFG.restDay>=0 && +addDays(weekStart(wb),b) < +restDate;
+    const pa={[a]:ovVal(wa,a,B.id,B.from,B.had,null,null,dbl?0:undefined)}, pb={[b]:ovVal(wb,b,A.id,A.from,A.had,null,null,dbl?1:undefined)};
+    if(same) setWeek(wa,{day:Object.assign(pa,pb)}); else { setWeek(wb,{day:pb}); setWeek(wa,{day:pa}); }
+    const all=allDishes(); const dateA=addDays(weekStart(wa),a), dateB=addDays(weekStart(wb),b);
+    const later = +dateB>+dateA ? A.id : B.id; const laterDay = DAYLONG[+dateB>+dateA ? b : a];
+    toast(all[A.id].n+' er flyttet til '+DAYLONG[b]+', og '+all[B.id].n+' til '+DAYLONG[a]+'.'+(dbl?' '+all[A.id].n+' lages dobbelt.':'')+freshWarn(later, laterDay)); return; }
   if(t.dataset.flyttneste){ const [w2,b]=t.dataset.flyttneste.split('|').map(Number); const [w,a]=UI.move.split('-').map(Number); const had = UI.moveHad!==false; UI.move=null;
     const id=dishAt(w,a); const all=allDishes(); const dTxt=DAYN[b].toLowerCase()+' '+fmt(addDays(weekStart(w2),b));
     setWeek(w,{day:{[a]:ovVal(w,a,'rest',null,false,'Utsatt til '+dTxt)}});
