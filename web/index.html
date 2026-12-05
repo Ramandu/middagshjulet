@@ -936,6 +936,8 @@ function renderAdd(el){
 // ---------- Nytt i Middagshjulet ----------
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
+  {id:'2026-12-06', title:'Neste versjon', items:[
+    ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.']]},
   {id:'2026-12-05', title:'5. desember', items:[
     ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
     ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
@@ -1035,8 +1037,6 @@ function renderMove(el){
   const row = (ww,d,attr) => { const id=dishAt(ww,d); const x=all[id]; const date=addDays(weekStart(ww),d);
     return '<button class="opt" type="button" '+attr+'><span class="dish"><span class="name">'+DAYN[d]+' '+fmt(date)+(+date===+today?' · i dag':'')+': '+esc(x.n)+'</span><span class="meta">'+(isQuick(x)?'<span class="chip c-veg">Maks '+(CFG.maxMin||25)+' min</span>':'')+(x.t?'<span>'+esc(x.t)+'</span>':'')+(dayOv(ww,d)?'<span>endret denne uka</span>':'')+'</span></span><span class="used">Bytt plass</span></button>'; };
   let days = [0,1,2,3,4,5,6].filter(d=>d!==a && !past(w,d));
-  const quickFirst = aid!=='rest' && !isQuick(A);
-  if(quickFirst) days = days.filter(d=>isQuick(all[dishAt(w,d)])).concat(days.filter(d=>!isQuick(all[dishAt(w,d)])));
   const w0 = prevWeekOf(w); const before = w0>=0 ? [0,1,2,3,4,5,6].filter(d=>!past(w0,d)) : [];
   const w2 = nextWeekOf(w);
   const anyOv = [0,1,2,3,4,5,6].some(d=>dayOv(w,d));
@@ -1049,7 +1049,7 @@ function renderMove(el){
     '<div class="list">'+
     (before.length ? '<div class="movehead"><h3>Bytt plass med en dag før, i Uke '+(w0+1)+'</h3><p class="note">Varene til '+esc(A.n)+' kommer på handlelista for Uke '+(w0+1)+'. Varene til den andre retten er kjøpt, og kommer ikke på lista igjen.</p></div>'+
       before.map(d=>row(w0,d,'data-flyttil="'+w0+'|'+d+'"')).join('') : '')+
-    (days.length ? '<div class="movehead"><h3>Bytt plass med en dag denne uka</h3><p class="note">'+(quickFirst?'Lite tid? De raske rettene står først. ':'')+'Handlelista blir den samme, for varene er de samme.</p></div>'+
+    (days.length ? '<div class="movehead"><h3>Bytt plass med en dag denne uka</h3><p class="note">Handlelista blir den samme, for varene er de samme. Raske retter er merket «Maks '+(CFG.maxMin||25)+' min».</p></div>'+
       days.map(d=>row(w,d,'data-flyttil="'+w+'|'+d+'"')).join('') : '')+
     (w2>=0 && aid!=='rest' ? '<div class="movehead"><h3>Ikke denne uka: utsett til Uke '+(w2+1)+'</h3><p class="note">Retten tar plassen til den som står der. Den hoppes over denne runden.</p>'+
       '<button class="pchip small" type="button" data-flytthad aria-pressed="'+(UI.moveHad!==false)+'">Varene er allerede kjøpt</button>'+
