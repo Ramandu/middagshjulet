@@ -58,6 +58,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .top{display:flex;flex-direction:column;gap:10px}
 .top .sub{color:var(--muted);margin:0}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.helpbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:800 20px/1 var(--display);cursor:pointer}
+.helpbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.help{border-bottom:1px solid var(--line)}
+details.help:last-of-type{border-bottom:0}
+details.help summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0;cursor:pointer;font-family:var(--display);font-weight:700;font-size:17px}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::after{content:'+';color:var(--muted);font-weight:400;font-size:20px}
+details.help[open] summary::after{content:'−'}
+details.help .newsitem:last-child{padding-bottom:14px}
 .now{display:flex;gap:12px;align-items:flex-start;background:var(--mark);color:var(--mark-ink);border-radius:14px;padding:12px 14px}
 .now b{font-family:var(--display);font-weight:800;font-size:17px;display:block}
 .now span{font-size:14px}
@@ -289,7 +299,7 @@ textarea.copyfb{width:100%;min-height:160px;font-family:var(--mono);font-size:13
 
 <div class="wrap">
   <header class="top">
-    <h1 id="ttl">Middagshjulet</h1>
+    <div class="toprow"><h1 id="ttl">Middagshjulet</h1><button class="helpbtn" type="button" data-help aria-label="Hjelp: hvor finner vi hva?">?</button></div>
     <p class="sub" id="sub"></p>
     <div class="now" id="now"></div>
   </header>
@@ -941,7 +951,8 @@ const NEWS = [
   {id:'2026-12-06', title:'Neste versjon', items:[
     ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.'],
     ['Ny pakkestørrelse under Skapet', 'Under Skapet → Pakkestørrelser kan dere nå legge til en ny pakkestørrelse direkte. Velg varen fra forslagene, så får den samme navn som på handlelista.'],
-    ['«Flytt varer» heter nå «Endre varer»', 'Knappen på handlelista der dere velger avdeling, legger varer i skapet og setter pakkestørrelse, heter nå «Endre varer».']]},
+    ['«Flytt varer» heter nå «Endre varer»', 'Knappen på handlelista der dere velger avdeling, legger varer i skapet og setter pakkestørrelse, heter nå «Endre varer».'],
+    ['Hjelp', 'Trykk på spørsmålstegnet øverst til høyre for å se hvor dere finner ting i appen, f.eks. pakkestørrelser, flytting av middager og fryseren.']]},
   {id:'2026-12-05', title:'5. desember', items:[
     ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
     ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
@@ -985,6 +996,45 @@ function checkNews(){
   if(UI.newHouse){ markNewsSeen(); return; }
   const seen = newsSeen(); if(seen >= NEWS[0].id) return;
   UI.newsSince = seen; UI.news = true; markNewsSeen();
+}
+// ---------- Hjelp ----------
+// Hvor ting finnes i appen. Holdes kort, og oppdateres når knapper eller faner endres.
+const HELP = [
+  ['Ukeplanen', [
+    ['Bytt middag', 'Trykk «Bytt» på dagen og velg en annen rett. «Bare denne uka» gjelder én gang. «Fast i planen» gjelder hver gang uka kommer igjen.'],
+    ['Flytt middag', 'Trykk «Flytt» for å bytte plass med en annen dag, også i dag hvis den hører til uka før. Dere kan også utsette retten til neste uke. Flytter dere retten med dobbel porsjon, kan dere ta med doblingen, så det blir rester til restedagen.'],
+    ['Oppskrift og endringer', 'Trykk «Oppskrift» for å se oppskriften, eller trykk på navnet på retten for å endre varer og mengder.'],
+    ['Restedag og dobbel porsjon', 'Velges under Oppsett → «Endre oppsett». Der kan dere også skrive et notat for hver dag, f.eks. når noen har trening.']]],
+  ['Handlelista', [
+    ['Hvor er den?', 'Under ukeplanen i hver uke. Alle som bruker lenken, ser de samme avkrysningene.'],
+    ['Handle til noen dager', 'Under «Handle til» velger dere hvilke middager dere handler til nå.'],
+    ['Sjekk i skapet', 'Det rettene trenger som dere vanligvis har hjemme. Trykk «Mangler» på det som er tomt, så kommer det på lista.'],
+    ['Endre varer', 'Trykk «Endre varer» øverst på lista. Da kan dere velge avdeling, legge en vare i skapet («Til skapet») og sette pakkestørrelse («Pakke»).'],
+    ['Påfyll', 'Holder ikke en ferskvare hele uka, trykk «→ Påfyll» på den i storhandelslista.'],
+    ['Fra fryseren', 'Ligger noe i fryseren som en rett trenger, står det øverst på lista. Trykk «Bruk fra fryseren», så kommer det ikke på lista.'],
+    ['Medlemskort', 'Ligger nederst under handlelista. Trykk på kortet for å vise strekkoden i butikken.']]],
+  ['Skapet', [
+    ['Noe er tomt', 'Søk opp varen øverst i Skapet og trykk på den, så kommer den på handlelista. Finnes den ikke, kan dere legge den til.'],
+    ['Hyllene', 'Det dere pleier å ha hjemme. Står en vare her, kommer den under «Sjekk i skapet» i stedet for på handlelista.'],
+    ['Fryseren', 'Skriv inn det som ligger i fryseren. «Tøm fryseren» foreslår retter som bruker det.'],
+    ['Pakkestørrelser', 'Trykk «Ny pakkestørrelse», velg varen og si hvor mye som er i én pakke. Da runder handlelista opp til hele pakker.'],
+    ['Avdelinger og faste ukevarer', 'Rekkefølgen på avdelingene i butikken og det dere kjøper hver uke, f.eks. melk og brød.']]],
+  ['Rettene', [
+    ['I rotasjonen og i banken', 'Rettene som står i planen, og de som ikke gjør det nå. Bytt dem inn med «Bytt» i ukeplanen.'],
+    ['Egne retter', 'Legg til en rett med varer og mengder. Den havner i banken.'],
+    ['Foreslå en rett til alle', 'Send lenken til en god oppskrift, så kan den bli en av de innebygde rettene.']]],
+  ['Oppsett', [
+    ['Endre oppsett', 'Handledag, påfyll, travle dager, restedag, dobbel porsjon og notater. Velg å beholde planen hvis dere ikke vil ha en ny.'],
+    ['Antall personer', 'For hver uke, og for enkeltdager.'],
+    ['Husarbeid', 'Slå det på, så får dere en egen fane for oppgavene.'],
+    ['Del med husstanden', 'Lenken og QR-koden for de andre i husstanden. Lenken er hemmelig. Den som har den, kan se og endre alt.'],
+    ['Tilbakemelding og nyheter', 'Meld fra om feil eller ønsk dere noe nytt. Under «Nytt i Middagshjulet» står nyhetene og versjonen.']]]
+];
+function renderHelp(el){
+  el.className='sheet'; el.hidden=false;
+  el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Hjelp"><div class="shead"><div class="row"><h2>Hvor finner vi hva?</h2><button class="btn small" data-close>Lukk</button></div></div>'+
+    '<div class="list news" data-keepscroll>'+HELP.map(([t,items],i)=>'<details class="help" data-openkey="help-'+i+'"'+(UI.open['help-'+i]?' open':'')+'><summary>'+esc(t)+'</summary>'+items.map(x=>'<div class="newsitem"><b>'+esc(x[0])+'</b><p class="note">'+esc(x[1])+'</p></div>').join('')+'</details>').join('')+
+    '<div class="newsitem"><p class="note">Finner dere ikke det dere leter etter?</p><div><button class="btn small" data-feedback="onske">Spør eller ønsk dere noe</button></div></div></div></div>';
 }
 function renderNews(el){
   const since = UI.newsSince || '';
@@ -1123,7 +1173,7 @@ function forslagSend(){
 }
 function renderSheet(){
   const el = document.getElementById('sheet');
-  const kind = UI.news ? 'news' : UI.feedback ? 'feedback:'+UI.feedback : UI.forslag ? 'forslag' : UI.frys ? 'frys:'+(UI.frysPick||'') : UI.move ? 'move:'+UI.move : UI.pack ? 'pack:'+UI.pack : UI.husEdit ? 'hus:'+UI.husEdit : UI.kortEdit ? 'kortedit:'+UI.kortEdit : UI.kort ? 'kort:'+UI.kort : UI.edit ? 'edit:'+UI.edit : UI.add ? 'add:'+UI.add : UI.recipe ? 'recipe:'+UI.recipe : UI.sheet ? 'pick:'+UI.sheet : '';
+  const kind = UI.help ? 'help' : UI.news ? 'news' : UI.feedback ? 'feedback:'+UI.feedback : UI.forslag ? 'forslag' : UI.frys ? 'frys:'+(UI.frysPick||'') : UI.move ? 'move:'+UI.move : UI.pack ? 'pack:'+UI.pack : UI.husEdit ? 'hus:'+UI.husEdit : UI.kortEdit ? 'kortedit:'+UI.kortEdit : UI.kort ? 'kort:'+UI.kort : UI.edit ? 'edit:'+UI.edit : UI.add ? 'add:'+UI.add : UI.recipe ? 'recipe:'+UI.recipe : UI.sheet ? 'pick:'+UI.sheet : '';
   if(kind.indexOf('recipe:')!==0) wake(false);
   const same = !el.hidden && !!kind && el.dataset.kind===kind;
   if(same && kind==='news') return;
@@ -1134,6 +1184,7 @@ function renderSheet(){
   el.classList.toggle('still', same);
 }
 function renderSheetBody(el){
+  if(UI.help){ renderHelp(el); return; }
   if(UI.news){ renderNews(el); return; }
   if(UI.pack){ renderPackEdit(el); return; }
   if(UI.forslag){ renderForslag(el); return; }
@@ -1780,7 +1831,8 @@ document.addEventListener('click', e=>{
   if(kortClick(t)) return;
   if(frysClick(t)) return;
   if(frysMatchClick(t)) return;
-  if(t.dataset.feedback){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.feedback=t.dataset.feedback; render(); const i=document.getElementById('fb-hva'); if(i) i.focus({preventScroll:true}); return; }
+  if(t.hasAttribute('data-help')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.news=null; UI.move=null; UI.pack=null; UI.help=true; render(); return; }
+  if(t.dataset.feedback){ UI.help=null; UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.feedback=t.dataset.feedback; render(); const i=document.getElementById('fb-hva'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.fbtype){ UI.feedback=t.dataset.fbtype; render(); return; }
   if(t.hasAttribute('data-forslag')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.forslag=true; render(); const i=document.getElementById('fs-lenke'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.flytt){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.moveHad=true; UI.moveDbl=true; UI.move=t.dataset.flytt; render(); return; }
@@ -1815,7 +1867,7 @@ document.addEventListener('click', e=>{
   if(t.dataset.tab){ UI.tab=t.dataset.tab; render(); window.scrollTo({top:0}); return; }
   if(t.dataset.seg){ UI.seg=t.dataset.seg; render(); return; }
   if(t.dataset.swap){ UI.pickFast=false; UI.sheet=t.dataset.swap; UI.filter= isQuickDay(+t.dataset.swap.split('-')[1]) ? 'rask' : 'alle'; render(); return; }
-  if(t.hasAttribute('data-close')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; render(); return; }
+  if(t.hasAttribute('data-close')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); return; }
   if(t.dataset.addopen){ UI.add=t.dataset.addopen; UI.addSec=''; UI.sheet=null; UI.edit=null; render(); const i=document.getElementById('add-n'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.asec!=null){ UI.addSec=t.dataset.asec; document.querySelectorAll('[data-asec]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.asec===UI.addSec))); return; }
   if(t.dataset.edit){ UI.sheet=null; UI.edit=t.dataset.edit; render(); const f=document.getElementById('ed-n'); if(f) f.focus({preventScroll:true}); return; }
@@ -1943,8 +1995,8 @@ document.addEventListener('click', e=>{ const b=e.target.closest('button[data-su
 document.addEventListener('keydown', e=>{ if(e.key!=='Enter') return; const t=e.target; if(!t || t.tagName!=='INPUT' || t.type==='checkbox') return; const f=t.closest('form'); if(!f) return; e.preventDefault(); handleForm(f); });
 document.addEventListener('input', e=>{ if(e.target.id==='kort-v'){ kortPreview(); return; } if(e.target.id==='pantry-q'){ UI.pq=e.target.value; const r=document.getElementById('pantry-res'); if(r) r.innerHTML=pantryResults(); } });
 document.addEventListener('toggle', e=>{ const d=e.target; if(d && d.dataset && d.dataset.openkey) UI.open[d.dataset.openkey]=d.open; }, true);
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && (UI.sheet||UI.edit||UI.add||UI.news||UI.husEdit||UI.kort||UI.kortEdit||UI.recipe||UI.pack||UI.move||UI.frys||UI.forslag||UI.feedback)){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; render(); } });
-document.getElementById('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet'){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; render(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && (UI.sheet||UI.edit||UI.add||UI.news||UI.husEdit||UI.kort||UI.kortEdit||UI.recipe||UI.pack||UI.move||UI.frys||UI.forslag||UI.feedback||UI.help)){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); } });
+document.getElementById('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet'){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); } });
 
 // ---------- Rolig oppdatering: ikke tegn siden på nytt mens noen berører eller scroller ----------
 const lastSnap = {};
