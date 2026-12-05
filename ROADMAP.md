@@ -4,8 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-- **Ny rett:** hummus med krydret kjøttdeig og aubergine (godt.no). Tahini og granateplemolasse i standardskapet.
-- **Flytt til uka før:** «Flytt» viser også dagene i uka før som ikke er passert (f.eks. søndagsmiddagen til lørdag). «Ta med dobbel porsjon» (på som standard) flytter doblingen med retten når den nye dagen er før restedagen (`dbl` i dagoverstyringen).
+Ingenting ennå.
 
 ## Vurderes for neste versjon
 
@@ -44,6 +43,7 @@ En skanneknapp der telefonen støtter det (`BarcodeDetector`, bl.a. Chrome på A
 
 ## Sluppet
 
+- **2026-12-05:** ny rett, hummus med krydret kjøttdeig, med tahini og granateplemolasse i standardskapet (#27), og «Flytt» til en dag i uka før med dobbel porsjon (#28).
 - **2026-11-27:** meld fra om feil og ønsker under Oppsett (#22), «Fra fryseren» på handlelista når noe i fryseren passer til ukas retter (#23), kartong som pakning og omregning mellom liter og desiliter (#24), og dobbel porsjon følger dagen når middagen flyttes (#25).
 - **2026-11-24 (del 2):** tøm fryseren (#17), fullstendige oppskrifter for 16 retter uten lenke og forslagsskjema for nye retter (#18), fiskegrateng med makaroni og griljermel (#19).
 - **2026-11-24 (hastefeil):** merknader og mengder i rettene passer for alle antall personer (#15).
