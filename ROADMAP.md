@@ -7,10 +7,11 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 - **«Flytt» i datorekkefølge:** dagene sorteres ikke lenger med raske retter først, så i dag kan ikke havne midt i lista.
 - **Ny pakkestørrelse under Skapet:** knappen «Ny pakkestørrelse» med navnefelt og forslag fra varene i rettene. Før kunne nye bare legges til fra handlelista.
 - **«Endre varer»:** knappen på handlelista het «Flytt varer», men brukes også til «Til skapet» og «Pakke».
+- **Hjelp:** «?» øverst til høyre åpner «Hvor finner vi hva?», med sammenfoldede deler for ukeplanen, handlelista, skapet, rettene og oppsettet (`HELP` i `index.html`, oppdateres når knapper endres). Nederst en knapp til tilbakemeldingsskjemaet.
 
 ## Vurderes for neste versjon
 
-- **Hjelp:** en side som forklarer hvor ting finnes (pakkestørrelser, skapet, flytte middager, dobbel porsjon, fryseren, medlemskort, husarbeid). Forslag: under Oppsett eller som et «?» øverst, ikke en egen fane, siden fanelinja allerede er full.
+Ingenting nå.
 
 ## Senere
 
