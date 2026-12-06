@@ -4,12 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-- **«Flytt» i datorekkefølge:** dagene sorteres ikke lenger med raske retter først, så i dag kan ikke havne midt i lista.
-- **Ny pakkestørrelse under Skapet:** knappen «Ny pakkestørrelse» med navnefelt og forslag fra varene i rettene. Før kunne nye bare legges til fra handlelista.
-- **«Endre varer»:** knappen på handlelista het «Flytt varer», men brukes også til «Til skapet» og «Pakke».
-- **Hjelp:** «?» øverst til høyre åpner «Hvor finner vi hva?», med sammenfoldede deler for ukeplanen, handlelista, skapet, rettene og oppsettet (`HELP` i `index.html`, oppdateres når knapper endres). Nederst en knapp til tilbakemeldingsskjemaet.
-- **Medlemskort steg for steg:** vinduet for nytt kort forklarer at appen ikke skanner selv, og hvordan tall eller tekst fra en skanner-app legges inn.
-- **Flere temadager:** veiviseren lar husstanden velge flere temadager med hver sin type (tex-mex, fisk, vegetar, verdens kjøkken, norsk, helgemat, noe nytt) eller en fast rett (`dish:<id>`, f.eks. pizza hver lørdag, som da ikke settes på andre dager). Lagres i `setup.themes` ({dag: tagg}). `themeDay`/`themeTag` beholdes for eldre oppsett og settes til den første.
+Ingenting ennå.
 
 ## Vurderes for neste versjon
 
@@ -52,6 +47,7 @@ En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner t
 
 ## Sluppet
 
+- **2026-12-06:** dagene i «Flytt» i datorekkefølge (#30), ny pakkestørrelse under Skapet og «Endre varer» på handlelista (#31), hjelp med «?» øverst (#32), medlemskort steg for steg (#33), og flere temadager med flere typer og fast rett (#34).
 - **2026-12-05:** ny rett, hummus med krydret kjøttdeig, med tahini og granateplemolasse i standardskapet (#27), og «Flytt» til en dag i uka før med dobbel porsjon (#28).
 - **2026-11-27:** meld fra om feil og ønsker under Oppsett (#22), «Fra fryseren» på handlelista når noe i fryseren passer til ukas retter (#23), kartong som pakning og omregning mellom liter og desiliter (#24), og dobbel porsjon følger dagen når middagen flyttes (#25).
 - **2026-11-24 (del 2):** tøm fryseren (#17), fullstendige oppskrifter for 16 retter uten lenke og forslagsskjema for nye retter (#18), fiskegrateng med makaroni og griljermel (#19).
