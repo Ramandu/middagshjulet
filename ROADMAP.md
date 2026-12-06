@@ -9,6 +9,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 - **«Endre varer»:** knappen på handlelista het «Flytt varer», men brukes også til «Til skapet» og «Pakke».
 - **Hjelp:** «?» øverst til høyre åpner «Hvor finner vi hva?», med sammenfoldede deler for ukeplanen, handlelista, skapet, rettene og oppsettet (`HELP` i `index.html`, oppdateres når knapper endres). Nederst en knapp til tilbakemeldingsskjemaet.
 - **Medlemskort steg for steg:** vinduet for nytt kort forklarer at appen ikke skanner selv, og hvordan tall eller tekst fra en skanner-app legges inn.
+- **Flere temadager:** veiviseren lar husstanden velge flere temadager med hver sin type (tex-mex, fisk, vegetar, verdens kjøkken, norsk, helgemat, noe nytt) eller en fast rett (`dish:<id>`, f.eks. pizza hver lørdag, som da ikke settes på andre dager). Lagres i `setup.themes` ({dag: tagg}). `themeDay`/`themeTag` beholdes for eldre oppsett og settes til den første.
 
 ## Vurderes for neste versjon
 
