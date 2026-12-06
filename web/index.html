@@ -62,8 +62,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .kortsteps ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .kortsteps li{color:var(--muted)}
 .kortsteps li b{color:var(--ink)}
-.themerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
-.themerow > b{min-width:64px;font-weight:600}
+.themerow{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.themerow > b{font-weight:600}
+.themerow .secsel{width:100%}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .helpbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:800 20px/1 var(--display);cursor:pointer}
 .helpbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -960,7 +961,7 @@ const NEWS = [
     ['«Flytt varer» heter nå «Endre varer»', 'Knappen på handlelista der dere velger avdeling, legger varer i skapet og setter pakkestørrelse, heter nå «Endre varer».'],
     ['Hjelp', 'Trykk på spørsmålstegnet øverst til høyre for å se hvor dere finner ting i appen, f.eks. pakkestørrelser, flytting av middager og fryseren.'],
     ['Tydeligere om medlemskort', 'Når dere legger til et medlemskort, står det nå steg for steg hvordan dere får strekkoden inn: skriv inn tallene, eller skann kortet med en annen app og lim inn teksten.'],
-    ['Flere temadager', 'Under Oppsett → «Endre oppsett» kan dere nå velge flere faste temadager, hver med sin type, f.eks. fiskeonsdag og tacofredag. Lag en ny plan for at de skal brukes.']]},
+    ['Flere temadager', 'Under Oppsett → «Endre oppsett» kan dere nå velge flere faste temadager, f.eks. fiskeonsdag og tacofredag. Det finnes flere typer, som verdens kjøkken og helgemat, og «Fast rett» setter samme rett på dagen hver uke, f.eks. pizza på lørdag. Lag en ny plan for at de skal brukes.']]},
   {id:'2026-12-05', title:'5. desember', items:[
     ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
     ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
@@ -1261,6 +1262,8 @@ function generatePlan(cfg){
   const quick = d => !!(cfg.quick&&cfg.quick[d]);
   const isQ = id => { const m=minutes(all[id].t); return m>0 && m<=(cfg.maxMin||25); };
   const TH = themesOf(cfg); const texDays = Object.keys(TH).filter(k=>TH[k]==='tex').length;
+  const fixedIds = Object.keys(TH).filter(k=>String(TH[k]).indexOf('dish:')===0).map(k=>TH[k].slice(5));
+  if(fixedIds.length){ const p2=pool.filter(id=>fixedIds.indexOf(id)<0); if(p2.length>=3) pool=p2; } // faste retter står bare på sin dag
   const base=[];
   for(let w=0; w<4; w++){
     const row=new Array(7).fill(null); let veg=0, fish=0; const inWeek=new Set();
@@ -1274,7 +1277,8 @@ function generatePlan(cfg){
       const remaining=order.length-idx; const needVeg=Math.max(0,(cfg.veg||0)-veg), needFish=Math.max(0,(cfg.fish||0)-fish);
       let c = pool.filter(id=>!inWeek.has(id));
       if(!c.length) c = pool.slice();
-      if(TH[d]){ const t=c.filter(id=>has(id,TH[d])); if(t.length) c=t; }
+      if(TH[d] && TH[d].indexOf('dish:')===0 && all[TH[d].slice(5)]) c=[TH[d].slice(5)]; // fast rett, f.eks. pizza hver lørdag
+      else if(TH[d]){ const t=c.filter(id=>themeMatch(all[id],TH[d])); if(t.length) c=t; }
       if(quick(d)){ const t=c.filter(isQ); if(t.length) c=t; }
       const score=id=>{ let sc=used[id]*10; const m=minutes(all[id].t)||40;
         if(wknd(d)){ if(has(id,'helg')||m>45) sc-=3; } else { if(has(id,'helg')) sc+=4; if(m>45) sc+=3; }
@@ -1293,9 +1297,12 @@ function generatePlan(cfg){
 // ---------- Veiviser ----------
 function wizDraft(){ if(!UI.wd){ UI.wd = clone(Object.assign({}, CFG0, S.setup||{})); if(!UI.wd.selected){ UI.wd.selected = Object.keys(allDishes()).filter(id=>id!=='rest'); } UI.ws = 0; } return UI.wd; }
 // Temadager: themes = {dag: tagg}. Eldre oppsett har én temadag i themeDay/themeTag.
-const THEME_TAGS = [['tex','Tex-mex'],['fisk','Fisk'],['veg','Vegetar']];
+const THEME_TAGS = [['tex','Tex-mex'],['fisk','Fisk'],['veg','Vegetar'],['verden','Verdens kjøkken'],['norsk','Norsk'],['helg','Helgemat'],['ny','Noe nytt']];
+// Gruppen en rett hører til, som i listene i veiviseren.
+function dishGroup(d){ const t=d.tags||[]; return t.indexOf('tex')>=0?'tex': t.indexOf('veg')>=0?'veg': t.indexOf('fisk')>=0?'fisk': (d.c && d.c!=='Norsk')?'verden':'norsk'; }
+function themeMatch(d, tag){ if(!d) return false; if(tag==='verden'||tag==='norsk') return dishGroup(d)===tag; return (d.tags||[]).indexOf(tag)>=0; }
 function themesOf(cfg){ if(cfg.themes && typeof cfg.themes==='object'){ const o={}; for(const k in cfg.themes){ if(cfg.themes[k] && +k!==cfg.restDay) o[+k]=cfg.themes[k]; } return o; } return cfg.themeDay>=0 && cfg.themeDay!==cfg.restDay ? {[cfg.themeDay]:cfg.themeTag||'tex'} : {}; }
-function themeName(t){ const x=THEME_TAGS.find(y=>y[0]===t); return x ? x[1].toLowerCase() : t; }
+function themeName(t){ if(String(t).indexOf('dish:')===0){ const d=allDishes()[t.slice(5)]; return d ? d.n : 'fast rett'; } const x=THEME_TAGS.find(y=>y[0]===t); return x ? x[1].toLowerCase() : t; }
 function rel(dw, d){ return {s:DOW_S[(dw+d)%7], l:DOW_L[(dw+d)%7]}; }
 function dishGroups(){ const all=allDishes(); const G=[['norsk','Norske hverdagsretter'],['fisk','Fisk'],['veg','Vegetar'],['tex','Tex-mex'],['verden','Verdens kjøkken']]; const out={}; G.forEach(g=>out[g[0]]=[]);
   Object.keys(all).forEach(id=>{ if(id==='rest') return; const d=all[id]; const t=d.tags||[]; const g = t.indexOf('tex')>=0?'tex': t.indexOf('veg')>=0?'veg': t.indexOf('fisk')>=0?'fisk': (d.c && d.c!=='Norsk')?'verden':'norsk'; out[g].push(id); });
@@ -1328,8 +1335,10 @@ function renderWizard(){
       '<div class="field">Vegetarmiddager per uke, minst'+stepper('veg',W.veg,0,4)+'</div>'+
       '<div class="field">Fiskemiddager per uke, minst'+stepper('fish',W.fish,0,4)+'</div>'+
       (()=>{ const TH=themesOf(W); const ds=Object.keys(TH).map(Number).sort((x,y)=>x-y);
-        return '<div class="field">Faste temadager? <span class="note" style="font-weight:400">For eksempel tacofredag og fiskeonsdag. Velg så mange dager dere vil.</span><div class="daypick">'+chipBtn('data-wztheme',-1,'Ingen',!ds.length)+[0,1,2,3,4,5,6].filter(d=>d!==W.restDay).map(d=>chipBtn('data-wztheme',d,rel(W.shopDow,d).s,TH[d]!=null)).join('')+'</div>'+
-          ds.map(d=>'<div class="themerow"><b>'+rel(W.shopDow,d).l.replace(/^./,c=>c.toUpperCase())+'</b><div class="daypick">'+THEME_TAGS.map(x=>chipBtn('data-wztag',d+'|'+x[0],x[1],TH[d]===x[0])).join('')+'</div></div>').join('')+'</div>'; })();
+        return '<div class="field">Faste temadager? <span class="note" style="font-weight:400">For eksempel tacofredag, fiskeonsdag eller pizza hver lørdag. Velg så mange dager dere vil.</span><div class="daypick">'+chipBtn('data-wztheme',-1,'Ingen',!ds.length)+[0,1,2,3,4,5,6].filter(d=>d!==W.restDay).map(d=>chipBtn('data-wztheme',d,rel(W.shopDow,d).s,TH[d]!=null)).join('')+'</div>'+
+          ds.map(d=>{ const fixed=String(TH[d]).indexOf('dish:')===0;
+          return '<div class="themerow"><b>'+rel(W.shopDow,d).l.replace(/^./,c=>c.toUpperCase())+'</b><div class="daypick">'+THEME_TAGS.map(x=>chipBtn('data-wztag',d+'|'+x[0],x[1],TH[d]===x[0])).join('')+chipBtn('data-wztag',d+'|dish','Fast rett',fixed)+'</div>'+
+            (fixed ? '<select class="secsel" data-wzthemedish="'+d+'" aria-label="Fast rett '+rel(W.shopDow,d).l+'">'+Object.keys(all).filter(id=>id!=='rest').sort((a,b)=>all[a].n.localeCompare(all[b].n,'nb')).map(id=>'<option value="'+id+'"'+(TH[d]==='dish:'+id?' selected':'')+'>'+esc(all[id].n)+'</option>').join('')+'</select>' : '')+'</div>'; }).join('')+'</div>'; })();
   } else if(st===4){
     const sel=new Set(W.selected||[]); const groups=dishGroups();
     const slots = 4*(7-(W.restDay>=0?1:0));
@@ -1919,7 +1928,9 @@ document.addEventListener('click', e=>{
   if(t.dataset.wztheme!=null){ wizReadInputs(); const W=wizDraft(); const d=+t.dataset.wztheme; const TH=themesOf(W);
     if(d<0) W.themes={}; else { if(TH[d]!=null) delete TH[d]; else TH[d]='tex'; W.themes=TH; }
     const ks=Object.keys(W.themes).map(Number).sort((a,b)=>a-b); W.themeDay = ks.length ? ks[0] : -1; if(ks.length) W.themeTag = W.themes[ks[0]]; render(); return; }
-  if(t.dataset.wztag){ wizReadInputs(); const W=wizDraft(); const [d,tag]=t.dataset.wztag.split('|'); const TH=themesOf(W); TH[+d]=tag; W.themes=TH;
+  if(t.dataset.wztag){ wizReadInputs(); const W=wizDraft(); let [d,tag]=t.dataset.wztag.split('|'); const TH=themesOf(W);
+    if(tag==='dish'){ if(String(TH[+d]).indexOf('dish:')===0) return; const all=allDishes(); tag='dish:'+(all.pizza?'pizza':Object.keys(all).find(id=>id!=='rest')); }
+    TH[+d]=tag; W.themes=TH;
     const ks=Object.keys(TH).map(Number).sort((a,b)=>a-b); W.themeDay=ks[0]; W.themeTag=TH[ks[0]]; render(); return; }
   if(t.dataset.wzgroup){ const W=wizDraft(); const g=dishGroups().find(x=>x.k===t.dataset.wzgroup); const sel=new Set(W.selected||[]); const allOn=g.ids.every(id=>sel.has(id)); g.ids.forEach(id=>{ if(allOn) sel.delete(id); else sel.add(id); }); W.selected=Array.from(sel); render(); return; }
   if(t.dataset.undo){ document.getElementById('toast').hidden=true; undo(t.dataset.undo); return; }
@@ -1948,6 +1959,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('change', e=>{
   const c = e.target;
   if(c.id==='kort-f'){ kortPreview(); return; }
+  if(c.dataset && c.dataset.wzthemedish!=null){ const W=wizDraft(); const TH=themesOf(W); TH[+c.dataset.wzthemedish]='dish:'+c.value; W.themes=TH; render(); return; }
   if(husChange(c)) return;
   if(c.dataset && c.dataset.ppld){ const k=c.dataset.ppld; const w=+k.split('-')[0]; const v=c.value===''?null:+c.value; write('app/setup',{pplDay:{[k]: (v===null||v===servingsWeek(w)) ? null : v}}, false, {nolog:true}); applyConfig(); render(); return; }
   if(c.id==='import-new'){ readFile(c, txt=>{ try{ parseImport(txt); }catch(err){ toast('Dette ser ikke ut som en flyttefil fra Middagshjulet.'); return; } try{ localStorage.setItem('mh-import', txt); }catch(err){} const id=newHid(); try{ localStorage.setItem('mh-hid', id); }catch(err){} location.hash='h='+id; location.reload(); }); return; }
