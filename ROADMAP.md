@@ -35,7 +35,11 @@ Rundt 100 varer i de innebygde rettene står i pakninger (pose, pakke, potte, be
 - De 20 rettene uten lenke trenger skjermbilde eller innlimt ingrediensliste.
 
 ### Skanner for medlemskort
-En skanneknapp der telefonen støtter det (`BarcodeDetector`, bl.a. Chrome på Android), så man slipper å skrive inn eller lime inn innholdet. Safari på iPhone støtter det ikke, så inntasting må finnes uansett.
+En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner trodde de skulle skanne i appen eller bare skrive medlemsnummeret.
+
+- `BarcodeDetector` er innebygd i Chrome på Android, men finnes ikke i Safari på iPhone.
+- For at det skal virke på iPhone også, trengs et skannebibliotek (f.eks. ZXing) lagt i `web/vendor/`, som leser kamerabildet. Det må klare både QR og PDF417 (Trumf).
+- Inntasting og innliming må finnes uansett.
 
 ## Kanskje
 
@@ -43,6 +47,7 @@ En skanneknapp der telefonen støtter det (`BarcodeDetector`, bl.a. Chrome på A
 
 ## Sluppet
 
+- **2026-12-06:** dagene i «Flytt» i datorekkefølge (#30), ny pakkestørrelse under Skapet og «Endre varer» på handlelista (#31), hjelp med «?» øverst (#32), medlemskort steg for steg (#33), og flere temadager med flere typer og fast rett (#34).
 - **2026-12-05:** ny rett, hummus med krydret kjøttdeig, med tahini og granateplemolasse i standardskapet (#27), og «Flytt» til en dag i uka før med dobbel porsjon (#28).
 - **2026-11-27:** meld fra om feil og ønsker under Oppsett (#22), «Fra fryseren» på handlelista når noe i fryseren passer til ukas retter (#23), kartong som pakning og omregning mellom liter og desiliter (#24), og dobbel porsjon følger dagen når middagen flyttes (#25).
 - **2026-11-24 (del 2):** tøm fryseren (#17), fullstendige oppskrifter for 16 retter uten lenke og forslagsskjema for nye retter (#18), fiskegrateng med makaroni og griljermel (#19).

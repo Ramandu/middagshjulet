@@ -58,6 +58,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .top{display:flex;flex-direction:column;gap:10px}
 .top .sub{color:var(--muted);margin:0}
+.kortsteps{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.kortsteps ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.kortsteps li{color:var(--muted)}
+.kortsteps li b{color:var(--ink)}
+.themerow{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.themerow > b{font-weight:600}
+.themerow .secsel{width:100%}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.helpbtn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:800 20px/1 var(--display);cursor:pointer}
+.helpbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.help{border-bottom:1px solid var(--line)}
+details.help:last-of-type{border-bottom:0}
+details.help summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0;cursor:pointer;font-family:var(--display);font-weight:700;font-size:17px}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::after{content:'+';color:var(--muted);font-weight:400;font-size:20px}
+details.help[open] summary::after{content:'−'}
+details.help .newsitem:last-child{padding-bottom:14px}
 .now{display:flex;gap:12px;align-items:flex-start;background:var(--mark);color:var(--mark-ink);border-radius:14px;padding:12px 14px}
 .now b{font-family:var(--display);font-weight:800;font-size:17px;display:block}
 .now span{font-size:14px}
@@ -289,7 +306,7 @@ textarea.copyfb{width:100%;min-height:160px;font-family:var(--mono);font-size:13
 
 <div class="wrap">
   <header class="top">
-    <h1 id="ttl">Middagshjulet</h1>
+    <div class="toprow"><h1 id="ttl">Middagshjulet</h1><button class="helpbtn" type="button" data-help aria-label="Hjelp: hvor finner vi hva?">?</button></div>
     <p class="sub" id="sub"></p>
     <div class="now" id="now"></div>
   </header>
@@ -315,7 +332,7 @@ const HAS_BACKEND = !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey &
 // ---------- Data ----------
 const DOW_S = ['Søn','Man','Tir','Ons','Tor','Fre','Lør'];
 const DOW_L = ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
-const CFG0 = {done:false, name:'', servings:4, shopDow:6, padDay:-1, restDay:-1, doubleDay:-1, quick:{}, maxMin:25, themeDay:-1, themeTag:'tex', notes:{}, veg:1, fish:1, start:'', selected:null, ppl:{}, pplDay:{}};
+const CFG0 = {done:false, name:'', servings:4, shopDow:6, padDay:-1, restDay:-1, doubleDay:-1, quick:{}, maxMin:25, themeDay:-1, themeTag:'tex', themes:null, notes:{}, veg:1, fish:1, start:'', selected:null, ppl:{}, pplDay:{}};
 let CFG = Object.assign({}, CFG0), START = new Date(), DAYN = DOW_S.slice(), DAYLONG = DOW_L.slice();
 const SEC = {g:'Frukt og grønt',b:'Brød og bakevarer',k:'Kjøtt og kylling',f:'Fisk',m:'Meieri og egg',t:'Tørrvarer og hermetikk',z:'Frysedisk',a:'Annet'};
 const SECORDER0 = ['g','b','k','f','m','t','z','a'];
@@ -683,7 +700,7 @@ function renderWeek(w){
   secOrder().forEach(s=>{
     const ks = keys.filter(k=>cur[k].s===s).sort((a,b)=>cur[a].n.localeCompare(cur[b].n,'nb'));
     if(!ks.length) return;
-    groups += '<div class="group"><h3>'+secName(s)+'</h3>'+(s==='a' && !UI.arrange ? '<p class="note">Varer appen ikke vet hvor hører hjemme. Trykk «Flytt varer» og velg avdeling, så husker den det for alle retter.</p>' : '')+'<ul class="items">'+ks.map(k=>{
+    groups += '<div class="group"><h3>'+secName(s)+'</h3>'+(s==='a' && !UI.arrange ? '<p class="note">Varer appen ikke vet hvor hører hjemme. Trykk «Endre varer» og velg avdeling, så husker den det for alle retter.</p>' : '')+'<ul class="items">'+ks.map(k=>{
       const it = cur[k]; const ck = k; const done = !!wd.checked[ck]; const iid = 'c'+w+'-'+btoa(unescape(encodeURIComponent(ck))).replace(/[^a-z0-9]/gi,'');
       const tag = it.tag ? '<span class="tagmini">'+it.tag+'</span>' : '';
       const forTxt = (it.for && it.for.length) || it.pk ? '<span class="for">'+(it.for||[]).join(', ')+(it.pk ? ((it.for&&it.for.length)?' · ':'')+esc(it.pk) : '')+'</span>' : '';
@@ -713,7 +730,7 @@ function renderWeek(w){
         '<button data-seg="stor" aria-pressed="'+(UI.seg==='stor')+'">Storhandel<small>'+DAYLONG[0]+' '+fmt(ws)+' · '+countOf('stor')+' varer</small></button>'+
         '<button data-seg="paafyll" aria-pressed="'+(UI.seg==='paafyll')+'">Påfyll<small>'+(CFG.padDay>=0?DAYLONG[CFG.padDay]+' '+fmt(addDays(ws,CFG.padDay)):'')+' · '+countOf('paafyll')+' varer</small></button>'+
       '</div>')+ segHint +
-      '<div class="tools"><span class="left">'+doneN+' av '+keys.length+' i kurven</span><span class="right"><button class="btn small" data-copy="'+w+'">Kopier lista</button><button class="btn small" data-reset="'+w+'">Nullstill</button><button class="btn small" data-arrange aria-pressed="'+!!UI.arrange+'">'+(UI.arrange?'Ferdig':'Flytt varer')+'</button></span></div>'+(UI.arrange?'<p class="note">Trykk «Til skapet» på det dere vanligvis har hjemme, f.eks. sauser på flaske. Da havner det under «Sjekk i skapet» i stedet for på handlelista, i alle retter. Trykk «Pakke» og si hvor mye som er i én pakke, så runder lista opp til hele pakker når hele ukas behov er lagt sammen. Velg avdeling for en vare, så ligger den der hver gang den dukker opp. Egne avdelinger og rekkefølgen lager dere under Skapet → Avdelinger i butikken.</p>':'')+
+      '<div class="tools"><span class="left">'+doneN+' av '+keys.length+' i kurven</span><span class="right"><button class="btn small" data-copy="'+w+'">Kopier lista</button><button class="btn small" data-reset="'+w+'">Nullstill</button><button class="btn small" data-arrange aria-pressed="'+!!UI.arrange+'">'+(UI.arrange?'Ferdig':'Endre varer')+'</button></span></div>'+(UI.arrange?'<p class="note">Trykk «Til skapet» på det dere vanligvis har hjemme, f.eks. sauser på flaske. Da havner det under «Sjekk i skapet» i stedet for på handlelista, i alle retter. Trykk «Pakke» og si hvor mye som er i én pakke, så runder lista opp til hele pakker når hele ukas behov er lagt sammen. Velg avdeling for en vare, så ligger den der hver gang den dukker opp. Egne avdelinger og rekkefølgen lager dere under Skapet → Avdelinger i butikken.</p>':'')+
       '<div id="copyfb"></div>'+
       frysMatchCard(w, days)+sjekk+groups+
       '<button class="btn primary addopen" type="button" data-addopen="x'+w+'">＋ Legg til vare</button>'+
@@ -746,9 +763,11 @@ function pantryResults(){
 }
 function renderPacks(){
   const P = S.basis.pack||{}; const l = Object.keys(P).filter(k=>P[k]&&P[k].q>0).map(k=>P[k]).sort((a,b)=>a.n.localeCompare(b.n,'nb'));
-  return '<div class="card"><div class="cardhead"><h2>Pakkestørrelser</h2><p class="note">'+(l.length ? 'Handlelista runder opp til hele pakker for disse varene.' : 'Ingen ennå. Trykk «Flytt varer» på handlelista og så «Pakke» på en vare.')+'</p></div>'+
-    (l.length ? '<ul class="items" style="padding:0 14px 8px">'+l.map(x=>'<li class="item"><button class="nm linkish" style="flex:1;font-weight:400" data-pack="'+esc(x.n)+'|'+esc(x.u)+'">'+esc(x.n)+'</button><span class="q">1 '+esc(x.e)+' = '+esc(qtyStr(x.q,x.u))+'</span><button class="x" data-packdel="'+esc(x.n)+'" aria-label="Fjern pakkestørrelsen for '+esc(x.n)+'">×</button></li>').join('')+'</ul>' : '<div style="height:6px"></div>')+'</div>';
+  return '<div class="card"><div class="cardhead"><h2>Pakkestørrelser</h2><p class="note">'+(l.length ? 'Handlelista runder opp til hele pakker for disse varene.' : 'Ingen ennå. Legg til en her, eller trykk «Endre varer» på handlelista og så «Pakke» på en vare.')+'</p></div>'+
+    (l.length ? '<ul class="items" style="padding:0 14px 8px">'+l.map(x=>'<li class="item"><button class="nm linkish" style="flex:1;font-weight:400" data-pack="'+esc(x.n)+'|'+esc(x.u)+'">'+esc(x.n)+'</button><span class="q">1 '+esc(x.e)+' = '+esc(qtyStr(x.q,x.u))+'</span><button class="x" data-packdel="'+esc(x.n)+'" aria-label="Fjern pakkestørrelsen for '+esc(x.n)+'">×</button></li>').join('')+'</ul>' : '')+'<div class="form" style="padding-top:0"><div><button class="btn" type="button" data-pack="|">Ny pakkestørrelse</button></div></div></div>';
 }
+// Varenavn fra rettene, så en ny pakkestørrelse får samme navn som på handlelista.
+function itemNames(){ const m={}; const all=allDishes(); Object.keys(all).forEach(id=>(all[id].i||[]).forEach(r=>{ const k=String(r[0]).toLowerCase(); if(!m[k]) m[k]=r[0]; })); return m; }
 function renderStore(){
   const o = secOrder(); const offN = Object.keys(S.basis.secOff||{}).filter(k=>S.basis.secOff[k]).length;
   const row = (k,i)=> UI.secEdit===k
@@ -936,6 +955,13 @@ function renderAdd(el){
 // ---------- Nytt i Middagshjulet ----------
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
+  {id:'2026-12-06', title:'6. desember', items:[
+    ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.'],
+    ['Ny pakkestørrelse under Skapet', 'Under Skapet → Pakkestørrelser kan dere nå legge til en ny pakkestørrelse direkte. Velg varen fra forslagene, så får den samme navn som på handlelista.'],
+    ['«Flytt varer» heter nå «Endre varer»', 'Knappen på handlelista der dere velger avdeling, legger varer i skapet og setter pakkestørrelse, heter nå «Endre varer».'],
+    ['Hjelp', 'Trykk på spørsmålstegnet øverst til høyre for å se hvor dere finner ting i appen, f.eks. pakkestørrelser, flytting av middager og fryseren.'],
+    ['Tydeligere om medlemskort', 'Når dere legger til et medlemskort, står det nå steg for steg hvordan dere får strekkoden inn: skriv inn tallene, eller skann kortet med en annen app og lim inn teksten.'],
+    ['Flere temadager', 'Under Oppsett → «Endre oppsett» kan dere nå velge flere faste temadager, f.eks. fiskeonsdag og tacofredag. Det finnes flere typer, som verdens kjøkken og helgemat, og «Fast rett» setter samme rett på dagen hver uke, f.eks. pizza på lørdag. Lag en ny plan for at de skal brukes.']]},
   {id:'2026-12-05', title:'5. desember', items:[
     ['Ny rett: hummus med krydret kjøttdeig', 'Kremet hummus med kjøttdeig, aubergine og pinjekjerner på toppen, servert med sprø chips av tortillalefser. Tahini og granateplemolasse står nå i skapet, så de kommer bare på handlelista når dere merker dem som tomme. Finn den under Rettene, og bytt den inn i planen med «Bytt».'],
     ['Flytt middagen til i dag', 'Med «Flytt» kan dere nå også bytte plass med en dag i uka før, f.eks. ta søndagsmiddagen allerede lørdag. Flytter dere retten med dobbel porsjon, spør appen om den doble porsjonen skal følge med, så det blir rester til restedagen.']]},
@@ -951,12 +977,12 @@ const NEWS = [
   {id:'2026-11-24', title:'24. november', items:[
     ['Nye retter', 'Larb, en laotisk kjøttsalat med svin, urter og lime, servert i salatblader, og lammetagine med rosiner og mandler fra Marokko, en helgerett som putrer lenge. Finn dem under Rettene, og bytt dem inn i planen med «Bytt».'],
     ['Oppskriften i appen', 'Retter med fremgangsmåte har knappen «Oppskrift» i ukeplanen. Den viser varene regnet om til hvor mange dere er den dagen, og stegene, og skjermen holdes på mens dere lager mat. Under Rettene kan dere skrive inn fremgangsmåte for egne retter med «Rediger». Endrer dere en innebygd rett, får dere fortsatt med dere forbedringer vi gjør i resten av retten.'],
-    ['Hele pakker i handlelista', 'Trykk «Flytt varer» og så «Pakke» på en vare, og si hvor mye som er i én pakke, f.eks. 1 pose spinat = 200 g. Da legger lista sammen hele ukas behov og runder opp til hele pakker, også når det er dobbel porsjon. Pakkestørrelsene ser dere under Skapet.'],
+    ['Hele pakker i handlelista', 'Trykk «Endre varer» og så «Pakke» på en vare, og si hvor mye som er i én pakke, f.eks. 1 pose spinat = 200 g. Da legger lista sammen hele ukas behov og runder opp til hele pakker, også når det er dobbel porsjon. Pakkestørrelsene ser dere under Skapet.'],
     ['Endre planene i siste liten', 'Trykk «Flytt» på en dag for å bytte plass med en annen dag den uka (de raske rettene står først), eller utsette retten til neste uke. Er varene allerede kjøpt, kommer de ikke på neste ukes liste. «Bytt» gjelder nå bare denne uka, med mindre dere velger «Fast i planen». Neste runde kommer den vanlige planen tilbake.'],
-    ['Skapvarer rett fra handlelista', 'Trykk «Flytt varer» og så «Til skapet» på det dere vanligvis har hjemme, f.eks. en saus på flaske. Da havner den under «Sjekk i skapet» i stedet for på handlelista, i alle retter. Østerssaus og tamarindsaus står nå i skapet fra start. Har dere dem ikke, trykker dere «Mangler».']]},
+    ['Skapvarer rett fra handlelista', 'Trykk «Endre varer» og så «Til skapet» på det dere vanligvis har hjemme, f.eks. en saus på flaske. Da havner den under «Sjekk i skapet» i stedet for på handlelista, i alle retter. Østerssaus og tamarindsaus står nå i skapet fra start. Har dere dem ikke, trykker dere «Mangler».']]},
   {id:'2026-11-07', title:'7. november', items:[
     ['Medlemskort under handlelista', 'Legg inn Coop, Trumf eller andre medlemskort nederst under handlelista. Trykk på kortet i kassen, så vises strekkoden stort på skjermen. Står det bare tall under strekkoden, skriver du dem inn. Nyere kort med mer sammensatte koder (f.eks. PDF417 eller QR) skanner du med en skanner-app og limer inn innholdet.'],
-    ['Riktigere avdelinger for varer i egne retter', 'Varer appen ikke kjente, havnet før under Frukt og grønt, f.eks. salami og pesto. Nå blir salami Kjøtt, pesto, oliven og andre ting på glass Tørrvarer og hermetikk, og det appen ikke kjenner, havner under Annet. Der kan dere velge avdeling med «Flytt varer», så huskes det i alle retter.']]},
+    ['Riktigere avdelinger for varer i egne retter', 'Varer appen ikke kjente, havnet før under Frukt og grønt, f.eks. salami og pesto. Nå blir salami Kjøtt, pesto, oliven og andre ting på glass Tørrvarer og hermetikk, og det appen ikke kjenner, havner under Annet. Der kan dere velge avdeling med «Endre varer», så huskes det i alle retter.']]},
   {id:'2026-11-04.2', title:'Mer husarbeid', items:[
     ['Oppgavene som kort', 'Oppgavene i fanen Husarbeid vises som kompakte kort, gruppert etter hvor ofte de gjøres. Trykk på et kort for å endre oppgaven.'],
     ['«Sammen» og «Den som kan»', 'Under «Hvem» kan en oppgave nå gjøres sammen, f.eks. av barna som deler rom, eller være ledig for den som kan, f.eks. tømme oppvaskmaskinen. I fanen kan dere velge hvem som tok den.']]},
@@ -964,7 +990,7 @@ const NEWS = [
     ['Husarbeid', 'Fordel oppvask, klesvask og annet husarbeid, fast eller på omgang, hver dag, hver uke eller hver måned. Slå det på under Oppsett → Husarbeid. Oppgavene vises under middagen i ukeplanen, og dere krysser av når de er gjort. En oppgave kan også følge en annen, f.eks. at den som ikke kjører på dans, tar oppvasken.'],
     ['Hvitløk og løk under Frukt og grønt', 'Når hvitløk eller løk er tomt i skapet, havner det nå under Frukt og grønt på handlelista, ikke under Tørrvarer.']]},
   {id:'2026-10-31', title:'31. oktober', items:[
-    ['Flytt ferskvarer til påfyllet', 'Holder ikke en ferskvare til slutten av uka? Trykk «→ Påfyll» på varen i storhandelslista, så havner den på påfyllet den uka. Ombestemmer du deg, trykker du «← Storhandel». Under «Flytt varer» kan du flytte alle varer, ikke bare ferskvarene.'],
+    ['Flytt ferskvarer til påfyllet', 'Holder ikke en ferskvare til slutten av uka? Trykk «→ Påfyll» på varen i storhandelslista, så havner den på påfyllet den uka. Ombestemmer du deg, trykker du «← Storhandel». Under «Endre varer» kan du flytte alle varer, ikke bare ferskvarene.'],
     ['Nyheter vises her', 'Når noe nytt kommer, får dere en slik melding én gang. Alle nyhetene finner du igjen under Oppsett.']]},
   {id:'2026-10-19', title:'Tidligere i oktober', items:[
     ['Antall personer per uke og dag', 'Under Oppsett kan dere si hvor mange dere er hver uke, eller enkeltdager. Mengdene og handlelista regnes om.'],
@@ -979,6 +1005,45 @@ function checkNews(){
   if(UI.newHouse){ markNewsSeen(); return; }
   const seen = newsSeen(); if(seen >= NEWS[0].id) return;
   UI.newsSince = seen; UI.news = true; markNewsSeen();
+}
+// ---------- Hjelp ----------
+// Hvor ting finnes i appen. Holdes kort, og oppdateres når knapper eller faner endres.
+const HELP = [
+  ['Ukeplanen', [
+    ['Bytt middag', 'Trykk «Bytt» på dagen og velg en annen rett. «Bare denne uka» gjelder én gang. «Fast i planen» gjelder hver gang uka kommer igjen.'],
+    ['Flytt middag', 'Trykk «Flytt» for å bytte plass med en annen dag, også i dag hvis den hører til uka før. Dere kan også utsette retten til neste uke. Flytter dere retten med dobbel porsjon, kan dere ta med doblingen, så det blir rester til restedagen.'],
+    ['Oppskrift og endringer', 'Trykk «Oppskrift» for å se oppskriften, eller trykk på navnet på retten for å endre varer og mengder.'],
+    ['Restedag og dobbel porsjon', 'Velges under Oppsett → «Endre oppsett». Der kan dere også skrive et notat for hver dag, f.eks. når noen har trening.']]],
+  ['Handlelista', [
+    ['Hvor er den?', 'Under ukeplanen i hver uke. Alle som bruker lenken, ser de samme avkrysningene.'],
+    ['Handle til noen dager', 'Under «Handle til» velger dere hvilke middager dere handler til nå.'],
+    ['Sjekk i skapet', 'Det rettene trenger som dere vanligvis har hjemme. Trykk «Mangler» på det som er tomt, så kommer det på lista.'],
+    ['Endre varer', 'Trykk «Endre varer» øverst på lista. Da kan dere velge avdeling, legge en vare i skapet («Til skapet») og sette pakkestørrelse («Pakke»).'],
+    ['Påfyll', 'Holder ikke en ferskvare hele uka, trykk «→ Påfyll» på den i storhandelslista.'],
+    ['Fra fryseren', 'Ligger noe i fryseren som en rett trenger, står det øverst på lista. Trykk «Bruk fra fryseren», så kommer det ikke på lista.'],
+    ['Medlemskort', 'Ligger nederst under handlelista. Appen skanner ikke selv: skriv inn tallene under strekkoden, eller skann kortet med en skanner-app og lim inn teksten. Trykk på kortet i butikken for å vise strekkoden.']]],
+  ['Skapet', [
+    ['Noe er tomt', 'Søk opp varen øverst i Skapet og trykk på den, så kommer den på handlelista. Finnes den ikke, kan dere legge den til.'],
+    ['Hyllene', 'Det dere pleier å ha hjemme. Står en vare her, kommer den under «Sjekk i skapet» i stedet for på handlelista.'],
+    ['Fryseren', 'Skriv inn det som ligger i fryseren. «Tøm fryseren» foreslår retter som bruker det.'],
+    ['Pakkestørrelser', 'Trykk «Ny pakkestørrelse», velg varen og si hvor mye som er i én pakke. Da runder handlelista opp til hele pakker.'],
+    ['Avdelinger og faste ukevarer', 'Rekkefølgen på avdelingene i butikken og det dere kjøper hver uke, f.eks. melk og brød.']]],
+  ['Rettene', [
+    ['I rotasjonen og i banken', 'Rettene som står i planen, og de som ikke gjør det nå. Bytt dem inn med «Bytt» i ukeplanen.'],
+    ['Egne retter', 'Legg til en rett med varer og mengder. Den havner i banken.'],
+    ['Foreslå en rett til alle', 'Send lenken til en god oppskrift, så kan den bli en av de innebygde rettene.']]],
+  ['Oppsett', [
+    ['Endre oppsett', 'Handledag, påfyll, travle dager, restedag, dobbel porsjon, temadager og notater. Velg å beholde planen hvis dere ikke vil ha en ny.'],
+    ['Antall personer', 'For hver uke, og for enkeltdager.'],
+    ['Husarbeid', 'Slå det på, så får dere en egen fane for oppgavene.'],
+    ['Del med husstanden', 'Lenken og QR-koden for de andre i husstanden. Lenken er hemmelig. Den som har den, kan se og endre alt.'],
+    ['Tilbakemelding og nyheter', 'Meld fra om feil eller ønsk dere noe nytt. Under «Nytt i Middagshjulet» står nyhetene og versjonen.']]]
+];
+function renderHelp(el){
+  el.className='sheet'; el.hidden=false;
+  el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Hjelp"><div class="shead"><div class="row"><h2>Hvor finner vi hva?</h2><button class="btn small" data-close>Lukk</button></div></div>'+
+    '<div class="list news" data-keepscroll>'+HELP.map(([t,items],i)=>'<details class="help" data-openkey="help-'+i+'"'+(UI.open['help-'+i]?' open':'')+'><summary>'+esc(t)+'</summary>'+items.map(x=>'<div class="newsitem"><b>'+esc(x[0])+'</b><p class="note">'+esc(x[1])+'</p></div>').join('')+'</details>').join('')+
+    '<div class="newsitem"><p class="note">Finner dere ikke det dere leter etter?</p><div><button class="btn small" data-feedback="onske">Spør eller ønsk dere noe</button></div></div></div></div>';
 }
 function renderNews(el){
   const since = UI.newsSince || '';
@@ -1020,8 +1085,10 @@ function renderPackEdit(el){
   const parts = UI.pack.split('|'); const n = parts[0]; const cu = parts[1]||''; const pk = packOf(n);
   const u = pk ? pk.u : (PACK_U.indexOf(cu)>=0 ? cu : 'g'); const e = pk ? pk.e : (PACK_E.indexOf(cu)>=0 ? cu : 'pose');
   el.className='sheet'; el.hidden=false;
-  el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Pakkestørrelse"><div class="shead"><div class="row"><h2>'+esc(n)+'</h2><button class="btn small" data-close>Avbryt</button></div><p class="note">Hvor mye er det i én pakke der dere handler? Da runder handlelista opp til hele pakker etter at hele ukas behov er lagt sammen.</p></div>'+
+  const names = n ? null : Object.values(itemNames()).sort((a,b)=>a.localeCompare(b,'nb'));
+  el.innerHTML = '<div class="inner" role="dialog" aria-modal="true" aria-label="Pakkestørrelse"><div class="shead"><div class="row"><h2>'+(n ? esc(n) : 'Ny pakkestørrelse')+'</h2><button class="btn small" data-close>Avbryt</button></div><p class="note">Hvor mye er det i én pakke der dere handler? Da runder handlelista opp til hele pakker etter at hele ukas behov er lagt sammen.</p></div>'+
     '<form class="form edlist" data-packform>'+
+    (n ? '' : '<input id="pack-n" class="search" list="pack-names" placeholder="Vare, f.eks. Spinat, fersk" aria-label="Vare" autocomplete="off"><datalist id="pack-names">'+names.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><p class="note">Bruk samme navn som på handlelista. Forslagene kommer fra rettene.</p>')+
     '<div class="packrow"><span>1</span><select class="secsel" id="pack-e" aria-label="Pakning">'+PACK_E.map(x=>'<option value="'+x+'"'+(x===e?' selected':'')+'>'+x+'</option>').join('')+'</select><span>=</span>'+
     '<input id="pack-q" type="number" inputmode="decimal" min="0" step="any" value="'+(pk?String(pk.q).replace('.',','):'')+'" placeholder="200" aria-label="Mengde i én pakke">'+
     '<select class="secsel" id="pack-u" aria-label="Mål">'+PACK_U.map(x=>'<option value="'+x+'"'+(x===u?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
@@ -1035,8 +1102,6 @@ function renderMove(el){
   const row = (ww,d,attr) => { const id=dishAt(ww,d); const x=all[id]; const date=addDays(weekStart(ww),d);
     return '<button class="opt" type="button" '+attr+'><span class="dish"><span class="name">'+DAYN[d]+' '+fmt(date)+(+date===+today?' · i dag':'')+': '+esc(x.n)+'</span><span class="meta">'+(isQuick(x)?'<span class="chip c-veg">Maks '+(CFG.maxMin||25)+' min</span>':'')+(x.t?'<span>'+esc(x.t)+'</span>':'')+(dayOv(ww,d)?'<span>endret denne uka</span>':'')+'</span></span><span class="used">Bytt plass</span></button>'; };
   let days = [0,1,2,3,4,5,6].filter(d=>d!==a && !past(w,d));
-  const quickFirst = aid!=='rest' && !isQuick(A);
-  if(quickFirst) days = days.filter(d=>isQuick(all[dishAt(w,d)])).concat(days.filter(d=>!isQuick(all[dishAt(w,d)])));
   const w0 = prevWeekOf(w); const before = w0>=0 ? [0,1,2,3,4,5,6].filter(d=>!past(w0,d)) : [];
   const w2 = nextWeekOf(w);
   const anyOv = [0,1,2,3,4,5,6].some(d=>dayOv(w,d));
@@ -1049,7 +1114,7 @@ function renderMove(el){
     '<div class="list">'+
     (before.length ? '<div class="movehead"><h3>Bytt plass med en dag før, i Uke '+(w0+1)+'</h3><p class="note">Varene til '+esc(A.n)+' kommer på handlelista for Uke '+(w0+1)+'. Varene til den andre retten er kjøpt, og kommer ikke på lista igjen.</p></div>'+
       before.map(d=>row(w0,d,'data-flyttil="'+w0+'|'+d+'"')).join('') : '')+
-    (days.length ? '<div class="movehead"><h3>Bytt plass med en dag denne uka</h3><p class="note">'+(quickFirst?'Lite tid? De raske rettene står først. ':'')+'Handlelista blir den samme, for varene er de samme.</p></div>'+
+    (days.length ? '<div class="movehead"><h3>Bytt plass med en dag denne uka</h3><p class="note">Handlelista blir den samme, for varene er de samme. Raske retter er merket «Maks '+(CFG.maxMin||25)+' min».</p></div>'+
       days.map(d=>row(w,d,'data-flyttil="'+w+'|'+d+'"')).join('') : '')+
     (w2>=0 && aid!=='rest' ? '<div class="movehead"><h3>Ikke denne uka: utsett til Uke '+(w2+1)+'</h3><p class="note">Retten tar plassen til den som står der. Den hoppes over denne runden.</p>'+
       '<button class="pchip small" type="button" data-flytthad aria-pressed="'+(UI.moveHad!==false)+'">Varene er allerede kjøpt</button>'+
@@ -1117,7 +1182,7 @@ function forslagSend(){
 }
 function renderSheet(){
   const el = document.getElementById('sheet');
-  const kind = UI.news ? 'news' : UI.feedback ? 'feedback:'+UI.feedback : UI.forslag ? 'forslag' : UI.frys ? 'frys:'+(UI.frysPick||'') : UI.move ? 'move:'+UI.move : UI.pack ? 'pack:'+UI.pack : UI.husEdit ? 'hus:'+UI.husEdit : UI.kortEdit ? 'kortedit:'+UI.kortEdit : UI.kort ? 'kort:'+UI.kort : UI.edit ? 'edit:'+UI.edit : UI.add ? 'add:'+UI.add : UI.recipe ? 'recipe:'+UI.recipe : UI.sheet ? 'pick:'+UI.sheet : '';
+  const kind = UI.help ? 'help' : UI.news ? 'news' : UI.feedback ? 'feedback:'+UI.feedback : UI.forslag ? 'forslag' : UI.frys ? 'frys:'+(UI.frysPick||'') : UI.move ? 'move:'+UI.move : UI.pack ? 'pack:'+UI.pack : UI.husEdit ? 'hus:'+UI.husEdit : UI.kortEdit ? 'kortedit:'+UI.kortEdit : UI.kort ? 'kort:'+UI.kort : UI.edit ? 'edit:'+UI.edit : UI.add ? 'add:'+UI.add : UI.recipe ? 'recipe:'+UI.recipe : UI.sheet ? 'pick:'+UI.sheet : '';
   if(kind.indexOf('recipe:')!==0) wake(false);
   const same = !el.hidden && !!kind && el.dataset.kind===kind;
   if(same && kind==='news') return;
@@ -1128,6 +1193,7 @@ function renderSheet(){
   el.classList.toggle('still', same);
 }
 function renderSheetBody(el){
+  if(UI.help){ renderHelp(el); return; }
   if(UI.news){ renderNews(el); return; }
   if(UI.pack){ renderPackEdit(el); return; }
   if(UI.forslag){ renderForslag(el); return; }
@@ -1195,12 +1261,15 @@ function generatePlan(cfg){
   const dowOf = d => (cfg.shopDow+d)%7; const wknd = d => { const x=dowOf(d); return x===0||x===6; };
   const quick = d => !!(cfg.quick&&cfg.quick[d]);
   const isQ = id => { const m=minutes(all[id].t); return m>0 && m<=(cfg.maxMin||25); };
+  const TH = themesOf(cfg); const texDays = Object.keys(TH).filter(k=>TH[k]==='tex').length;
+  const fixedIds = Object.keys(TH).filter(k=>String(TH[k]).indexOf('dish:')===0).map(k=>TH[k].slice(5));
+  if(fixedIds.length){ const p2=pool.filter(id=>fixedIds.indexOf(id)<0); if(p2.length>=3) pool=p2; } // faste retter står bare på sin dag
   const base=[];
   for(let w=0; w<4; w++){
     const row=new Array(7).fill(null); let veg=0, fish=0; const inWeek=new Set();
     if(cfg.restDay>=0) row[cfg.restDay]='rest';
     const order=[]; const push=d=>{ if(row[d]==null && order.indexOf(d)<0) order.push(d); };
-    if(cfg.themeDay>=0) push(cfg.themeDay);
+    Object.keys(TH).map(Number).sort((a,b)=>a-b).forEach(push);
     for(let d=0;d<7;d++) if(quick(d)) push(d);
     for(let d=0;d<7;d++) if(wknd(d)) push(d);
     for(let d=0;d<7;d++) push(d);
@@ -1208,13 +1277,14 @@ function generatePlan(cfg){
       const remaining=order.length-idx; const needVeg=Math.max(0,(cfg.veg||0)-veg), needFish=Math.max(0,(cfg.fish||0)-fish);
       let c = pool.filter(id=>!inWeek.has(id));
       if(!c.length) c = pool.slice();
-      if(d===cfg.themeDay){ const t=c.filter(id=>has(id,cfg.themeTag)); if(t.length) c=t; }
+      if(TH[d] && TH[d].indexOf('dish:')===0 && all[TH[d].slice(5)]) c=[TH[d].slice(5)]; // fast rett, f.eks. pizza hver lørdag
+      else if(TH[d]){ const t=c.filter(id=>themeMatch(all[id],TH[d])); if(t.length) c=t; }
       if(quick(d)){ const t=c.filter(isQ); if(t.length) c=t; }
       const score=id=>{ let sc=used[id]*10; const m=minutes(all[id].t)||40;
         if(wknd(d)){ if(has(id,'helg')||m>45) sc-=3; } else { if(has(id,'helg')) sc+=4; if(m>45) sc+=3; }
         if(needVeg>0 && has(id,'veg')) sc -= (needVeg>=remaining?20:4);
         if(needFish>0 && has(id,'fisk')) sc -= (needFish>=remaining?20:4);
-        if(cfg.themeDay>=0 && d!==cfg.themeDay && has(id,cfg.themeTag) && cfg.themeTag==='tex') sc+=6;
+        if(texDays && TH[d]!=='tex' && has(id,'tex')) sc+=6; // tex-mex er forbeholdt temadagene
         return sc+Math.random(); };
       c.sort((a,b)=>score(a)-score(b)); const pick=c[0];
       row[d]=pick; used[pick]=(used[pick]||0)+1; inWeek.add(pick); if(has(pick,'veg')) veg++; if(has(pick,'fisk')) fish++;
@@ -1226,6 +1296,13 @@ function generatePlan(cfg){
 
 // ---------- Veiviser ----------
 function wizDraft(){ if(!UI.wd){ UI.wd = clone(Object.assign({}, CFG0, S.setup||{})); if(!UI.wd.selected){ UI.wd.selected = Object.keys(allDishes()).filter(id=>id!=='rest'); } UI.ws = 0; } return UI.wd; }
+// Temadager: themes = {dag: tagg}. Eldre oppsett har én temadag i themeDay/themeTag.
+const THEME_TAGS = [['tex','Tex-mex'],['fisk','Fisk'],['veg','Vegetar'],['verden','Verdens kjøkken'],['norsk','Norsk'],['helg','Helgemat'],['ny','Noe nytt']];
+// Gruppen en rett hører til, som i listene i veiviseren.
+function dishGroup(d){ const t=d.tags||[]; return t.indexOf('tex')>=0?'tex': t.indexOf('veg')>=0?'veg': t.indexOf('fisk')>=0?'fisk': (d.c && d.c!=='Norsk')?'verden':'norsk'; }
+function themeMatch(d, tag){ if(!d) return false; if(tag==='verden'||tag==='norsk') return dishGroup(d)===tag; return (d.tags||[]).indexOf(tag)>=0; }
+function themesOf(cfg){ if(cfg.themes && typeof cfg.themes==='object'){ const o={}; for(const k in cfg.themes){ if(cfg.themes[k] && +k!==cfg.restDay) o[+k]=cfg.themes[k]; } return o; } return cfg.themeDay>=0 && cfg.themeDay!==cfg.restDay ? {[cfg.themeDay]:cfg.themeTag||'tex'} : {}; }
+function themeName(t){ if(String(t).indexOf('dish:')===0){ const d=allDishes()[t.slice(5)]; return d ? d.n : 'fast rett'; } const x=THEME_TAGS.find(y=>y[0]===t); return x ? x[1].toLowerCase() : t; }
 function rel(dw, d){ return {s:DOW_S[(dw+d)%7], l:DOW_L[(dw+d)%7]}; }
 function dishGroups(){ const all=allDishes(); const G=[['norsk','Norske hverdagsretter'],['fisk','Fisk'],['veg','Vegetar'],['tex','Tex-mex'],['verden','Verdens kjøkken']]; const out={}; G.forEach(g=>out[g[0]]=[]);
   Object.keys(all).forEach(id=>{ if(id==='rest') return; const d=all[id]; const t=d.tags||[]; const g = t.indexOf('tex')>=0?'tex': t.indexOf('veg')>=0?'veg': t.indexOf('fisk')>=0?'fisk': (d.c && d.c!=='Norsk')?'verden':'norsk'; out[g].push(id); });
@@ -1257,8 +1334,11 @@ function renderWizard(){
     body = '<h2>Noen ønsker?</h2>'+
       '<div class="field">Vegetarmiddager per uke, minst'+stepper('veg',W.veg,0,4)+'</div>'+
       '<div class="field">Fiskemiddager per uke, minst'+stepper('fish',W.fish,0,4)+'</div>'+
-      '<div class="field">Fast temadag? <span class="note" style="font-weight:400">For eksempel tacofredag.</span><div class="daypick">'+chipBtn('data-wztheme',-1,'Nei',W.themeDay<0)+[0,1,2,3,4,5,6].filter(d=>d!==W.restDay).map(d=>chipBtn('data-wztheme',d,rel(W.shopDow,d).s,W.themeDay===d)).join('')+'</div>'+
-      (W.themeDay>=0?'<div class="daypick">'+[['tex','Tex-mex'],['fisk','Fisk'],['veg','Vegetar']].map(x=>chipBtn('data-wztag',x[0],x[1],W.themeTag===x[0])).join('')+'</div>':'')+'</div>';
+      (()=>{ const TH=themesOf(W); const ds=Object.keys(TH).map(Number).sort((x,y)=>x-y);
+        return '<div class="field">Faste temadager? <span class="note" style="font-weight:400">For eksempel tacofredag, fiskeonsdag eller pizza hver lørdag. Velg så mange dager dere vil.</span><div class="daypick">'+chipBtn('data-wztheme',-1,'Ingen',!ds.length)+[0,1,2,3,4,5,6].filter(d=>d!==W.restDay).map(d=>chipBtn('data-wztheme',d,rel(W.shopDow,d).s,TH[d]!=null)).join('')+'</div>'+
+          ds.map(d=>{ const fixed=String(TH[d]).indexOf('dish:')===0;
+          return '<div class="themerow"><b>'+rel(W.shopDow,d).l.replace(/^./,c=>c.toUpperCase())+'</b><div class="daypick">'+THEME_TAGS.map(x=>chipBtn('data-wztag',d+'|'+x[0],x[1],TH[d]===x[0])).join('')+chipBtn('data-wztag',d+'|dish','Fast rett',fixed)+'</div>'+
+            (fixed ? '<select class="secsel" data-wzthemedish="'+d+'" aria-label="Fast rett '+rel(W.shopDow,d).l+'">'+Object.keys(all).filter(id=>id!=='rest').sort((a,b)=>all[a].n.localeCompare(all[b].n,'nb')).map(id=>'<option value="'+id+'"'+(TH[d]==='dish:'+id?' selected':'')+'>'+esc(all[id].n)+'</option>').join('')+'</select>' : '')+'</div>'; }).join('')+'</div>'; })();
   } else if(st===4){
     const sel=new Set(W.selected||[]); const groups=dishGroups();
     const slots = 4*(7-(W.restDay>=0?1:0));
@@ -1274,7 +1354,7 @@ function renderWizard(){
       '<li>Storhandel '+DOW_L[W.shopDow]+(W.padDay>=0?', påfyll '+rel(W.shopDow,W.padDay).l:'')+'</li>'+
       (q.length?'<li>Raske middager (maks '+W.maxMin+' min): '+q.join(', ')+'</li>':'')+
       (W.restDay>=0?'<li>Restedag: '+rel(W.shopDow,W.restDay).l+(W.doubleDay>=0?', dobbel porsjon '+rel(W.shopDow,W.doubleDay).l:'')+'</li>':'')+
-      (W.themeDay>=0?'<li>Temadag: '+rel(W.shopDow,W.themeDay).l+' ('+({tex:'tex-mex',fisk:'fisk',veg:'vegetar'})[W.themeTag]+')</li>':'')+
+      (()=>{ const TH=themesOf(W); const ds=Object.keys(TH).map(Number).sort((x,y)=>x-y); return ds.length ? '<li>'+(ds.length>1?'Temadager: ':'Temadag: ')+ds.map(d=>rel(W.shopDow,d).l+' ('+themeName(TH[d])+')').join(', ')+'</li>' : ''; })()+
       '<li>Minst '+W.veg+' vegetar og '+W.fish+' fisk i uka</li><li>'+(W.selected||[]).length+' retter å velge fra</li></ul>'+
       '<p class="note">Planen fordeles automatisk. Etterpå kan dere bytte hvilken som helst middag med «Bytt».'+(CFG.done?' Lager dere ny plan, forsvinner byttene dere har gjort.':'')+'</p>'+
       '<div class="tools"><span class="right"><button class="btn primary" data-wzfinish="plan">'+(CFG.done?'Lag ny plan':'Lag planen')+'</button>'+(CFG.done?'<button class="btn" data-wzfinish="keep">Lagre uten ny plan</button>':'')+'</span></div>';
@@ -1286,6 +1366,7 @@ function wizReadInputs(){ const W=wizDraft(); const n=document.getElementById('w
 function wizFinish(mode){
   wizReadInputs(); const W=wizDraft();
   if(W.restDay<0) W.doubleDay=-1;
+  W.themes = themesOf(W); { const ks=Object.keys(W.themes).map(Number).sort((x,y)=>x-y); W.themeDay = ks.length ? ks[0] : -1; if(ks.length) W.themeTag = W.themes[ks[0]]; }
   const keepStart = CFG.done && CFG.shopDow===W.shopDow && CFG.start;
   const cfg = Object.assign({}, W, {done:true, start: keepStart ? CFG.start : isoDate(lastShopDay(W.shopDow))});
   if(S.setup.hus) cfg.hus = clone(S.setup.hus); else delete cfg.hus;
@@ -1340,7 +1421,7 @@ function kortLabel(k){ return k.n+(k.who?' · '+k.who:''); }
 function renderKort(){
   const L = kortList();
   if(L.length && !window.bwipjs && !kortLoading) setTimeout(()=>{ kortLib().catch(()=>{}); }, 1500);
-  return '<div class="card kortcard"><div class="cardhead"><h2>Medlemskort</h2>'+(L.length?'':'<p class="note">Legg inn Coop, Trumf eller andre kort, så kan dere vise strekkoden i kassen rett fra handlelista.</p>')+'</div>'+
+  return '<div class="card kortcard"><div class="cardhead"><h2>Medlemskort</h2>'+(L.length?'':'<p class="note">Legg inn Coop, Trumf eller andre kort, så kan dere vise strekkoden i kassen rett fra handlelista. Appen kan ikke skanne kortet selv. Dere skriver inn tallene under strekkoden, eller limer inn det en skanner-app leser.</p>')+'</div>'+
     '<div class="pantry">'+L.map(k=>'<button class="kortbtn" type="button" data-kort="'+k.id+'"><b>'+esc(k.n)+'</b>'+(k.who?'<small>'+esc(k.who)+'</small>':'')+'</button>').join('')+
     '<button class="pchip" type="button" data-kortedit="new">＋ Legg til kort</button></div></div>';
 }
@@ -1365,10 +1446,13 @@ function renderKortEdit(el){
     '<label class="field">Butikk eller kjede<input id="kort-n" value="'+esc(k.n)+'" placeholder="F.eks. Coop" autocomplete="off"></label>'+
     (isNew ? '<div class="secchips">'+KORT_FORSLAG.map(n=>'<button type="button" class="pchip small" data-kortn="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>' : '')+
     '<label class="field">Hvem kortet tilhører (valgfritt)<input id="kort-who" value="'+esc(k.who||'')+'" placeholder="F.eks. Kari" autocomplete="off"></label>'+
+    '<div class="kortsteps"><b>Slik får dere strekkoden inn</b><ol>'+
+      '<li><b>Tall under strekkoden?</b> Skriv inn alle tallene akkurat slik de står. Medlemsnummeret alene er ikke alltid det samme.</li>'+
+      '<li><b>Firkantet eller avlang kode uten tall</b> (QR eller PDF417)? Appen kan ikke skanne selv. Skann kortet med en skanner-app på telefonen, kopier teksten den viser og lim den inn i feltet under. Velg samme format som skanner-appen viser.</li></ol></div>'+
     '<label class="field">Innholdet i strekkoden<textarea id="kort-v" rows="3" autocomplete="off" spellcheck="false" placeholder="Tallene under strekkoden, eller teksten en skanner-app viser">'+esc(k.v)+'</textarea></label>'+
     '<label class="field">Format<select class="secsel" id="kort-f"><option value=""'+(UI.kortF?'':' selected')+'>Finn ut selv ('+esc(kortFName(kortGuess(k.v)))+')</option>'+KORT_F.map(o=>'<option value="'+o[0]+'"'+(UI.kortF===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>'+
     '<div class="kortbox" id="kort-prev"></div>'+
-    '<p class="note">Står det bare tall under strekkoden, skriver du dem inn, så finner appen formatet. Nyere kort har ofte en mer sammensatt kode, f.eks. PDF417 eller QR. Skann da kortet med en skanner-app som viser innholdet og formatet, lim inn innholdet her og velg samme format. Strekkoder som skifter hele tiden i butikkens egen app, kan ikke kopieres.</p>'+
+    '<p class="note">Sjekk at strekkoden over ser ut som den på kortet. Strekkoder som skifter hele tiden i butikkens egen app, kan ikke kopieres.</p>'+
     '<div class="tools"><span class="right"><button class="btn primary" type="button" data-submit>Lagre</button></span>'+(isNew?'':'<span class="right"><button class="btn small" type="button" data-kortdel="'+k.id+'">Slett kortet</button></span>')+'</div>'+
     '</form></div>';
   setTimeout(kortPreview, 0);
@@ -1673,7 +1757,7 @@ function renderOppsettInner(){
     '<li>'+CFG.servings+' porsjoner per middag</li><li>Storhandel '+DAYLONG[0]+(CFG.padDay>=0?', påfyll '+DAYLONG[CFG.padDay]:'')+'</li>'+
     (q.length?'<li>Raske middager (maks '+CFG.maxMin+' min): '+q.join(', ')+'</li>':'')+
     (CFG.restDay>=0?'<li>Restedag: '+DAYLONG[CFG.restDay]+(CFG.doubleDay>=0?', dobbel porsjon '+DAYLONG[CFG.doubleDay]:'')+'</li>':'')+
-    (CFG.themeDay>=0?'<li>Temadag: '+DAYLONG[CFG.themeDay]+'</li>':'')+'<li>Minst '+CFG.veg+' vegetar og '+CFG.fish+' fisk i uka</li></ul>'+
+    (()=>{ const TH=themesOf(CFG); const ds=Object.keys(TH).map(Number).sort((x,y)=>x-y); return ds.length ? '<li>'+(ds.length>1?'Temadager: ':'Temadag: ')+ds.map(d=>DAYLONG[d]+' ('+themeName(TH[d])+')').join(', ')+'</li>' : ''; })()+'<li>Minst '+CFG.veg+' vegetar og '+CFG.fish+' fisk i uka</li></ul>'+
     '<div class="form"><div><button class="btn primary" data-wzopen>Endre oppsett</button></div><p class="note">Dere kan endre alt og velge om dere vil lage en ny plan eller beholde den dere har.</p></div></div>';
 }
 
@@ -1774,7 +1858,8 @@ document.addEventListener('click', e=>{
   if(kortClick(t)) return;
   if(frysClick(t)) return;
   if(frysMatchClick(t)) return;
-  if(t.dataset.feedback){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.feedback=t.dataset.feedback; render(); const i=document.getElementById('fb-hva'); if(i) i.focus({preventScroll:true}); return; }
+  if(t.hasAttribute('data-help')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.news=null; UI.move=null; UI.pack=null; UI.help=true; render(); return; }
+  if(t.dataset.feedback){ UI.help=null; UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.feedback=t.dataset.feedback; render(); const i=document.getElementById('fb-hva'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.fbtype){ UI.feedback=t.dataset.fbtype; render(); return; }
   if(t.hasAttribute('data-forslag')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.forslag=true; render(); const i=document.getElementById('fs-lenke'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.flytt){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.moveHad=true; UI.moveDbl=true; UI.move=t.dataset.flytt; render(); return; }
@@ -1798,7 +1883,7 @@ document.addEventListener('click', e=>{
     setWeek(w2,{day:{[b]:ovVal(w2,b,id,null,had)}});
     toast(all[id].n+' er flyttet til '+dTxt+(had ? freshWarn(id, DAYLONG[b]) : '')); return; }
   if(t.dataset.flyttreset!=null){ const w=+t.dataset.flyttreset; const p={}; for(let d=0;d<7;d++) if((weekDoc(w).day||{})[d]) p[d]=null; UI.move=null; setWeek(w,{day:p}); toast('Uke '+(w+1)+' følger planen igjen.'); return; }
-  if(t.dataset.pack){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.pack=t.dataset.pack; render(); const q=document.getElementById('pack-q'); if(q) q.focus({preventScroll:true}); return; }
+  if(t.dataset.pack){ UI.sheet=null; UI.edit=null; UI.add=null; UI.recipe=null; UI.pack=t.dataset.pack; render(); const q=document.getElementById('pack-n')||document.getElementById('pack-q'); if(q) q.focus({preventScroll:true}); return; }
   if(t.dataset.topantry){ const n=t.dataset.topantry;
     const off = BASIS.find(b=>b[1].toLowerCase()===n.toLowerCase() && (S.basis.basisOff||{})[b[0]]);
     if(off) write('app/basis',{basisOff:{[off[0]]:null}, low:{[off[0]]:false}});
@@ -1809,7 +1894,7 @@ document.addEventListener('click', e=>{
   if(t.dataset.tab){ UI.tab=t.dataset.tab; render(); window.scrollTo({top:0}); return; }
   if(t.dataset.seg){ UI.seg=t.dataset.seg; render(); return; }
   if(t.dataset.swap){ UI.pickFast=false; UI.sheet=t.dataset.swap; UI.filter= isQuickDay(+t.dataset.swap.split('-')[1]) ? 'rask' : 'alle'; render(); return; }
-  if(t.hasAttribute('data-close')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; render(); return; }
+  if(t.hasAttribute('data-close')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); return; }
   if(t.dataset.addopen){ UI.add=t.dataset.addopen; UI.addSec=''; UI.sheet=null; UI.edit=null; render(); const i=document.getElementById('add-n'); if(i) i.focus({preventScroll:true}); return; }
   if(t.dataset.asec!=null){ UI.addSec=t.dataset.asec; document.querySelectorAll('[data-asec]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.asec===UI.addSec))); return; }
   if(t.dataset.edit){ UI.sheet=null; UI.edit=t.dataset.edit; render(); const f=document.getElementById('ed-n'); if(f) f.focus({preventScroll:true}); return; }
@@ -1840,8 +1925,13 @@ document.addEventListener('click', e=>{
   if(t.dataset.wzquick!=null){ wizReadInputs(); const W=wizDraft(); W.quick=W.quick||{}; const d=+t.dataset.wzquick; W.quick[d]=!W.quick[d]; render(); return; }
   if(t.dataset.wzrest!=null){ wizReadInputs(); const W=wizDraft(); const d=+t.dataset.wzrest; W.restDay = W.restDay===d ? -1 : d; if(W.restDay<0||W.doubleDay===W.restDay) W.doubleDay=-1; if(W.restDay>=0 && W.doubleDay<0){ for(let k=1;k<7;k++){ const c=(W.restDay-k+7)%7; if(!(W.quick&&W.quick[c])){ W.doubleDay=c; break; } } } if(W.quick) W.quick[d]=false; render(); return; }
   if(t.dataset.wzdouble!=null){ wizReadInputs(); const W=wizDraft(); const d=+t.dataset.wzdouble; W.doubleDay = W.doubleDay===d ? -1 : d; render(); return; }
-  if(t.dataset.wztheme!=null){ wizReadInputs(); wizDraft().themeDay=+t.dataset.wztheme; render(); return; }
-  if(t.dataset.wztag){ wizReadInputs(); wizDraft().themeTag=t.dataset.wztag; render(); return; }
+  if(t.dataset.wztheme!=null){ wizReadInputs(); const W=wizDraft(); const d=+t.dataset.wztheme; const TH=themesOf(W);
+    if(d<0) W.themes={}; else { if(TH[d]!=null) delete TH[d]; else TH[d]='tex'; W.themes=TH; }
+    const ks=Object.keys(W.themes).map(Number).sort((a,b)=>a-b); W.themeDay = ks.length ? ks[0] : -1; if(ks.length) W.themeTag = W.themes[ks[0]]; render(); return; }
+  if(t.dataset.wztag){ wizReadInputs(); const W=wizDraft(); let [d,tag]=t.dataset.wztag.split('|'); const TH=themesOf(W);
+    if(tag==='dish'){ if(String(TH[+d]).indexOf('dish:')===0) return; const all=allDishes(); tag='dish:'+(all.pizza?'pizza':Object.keys(all).find(id=>id!=='rest')); }
+    TH[+d]=tag; W.themes=TH;
+    const ks=Object.keys(TH).map(Number).sort((a,b)=>a-b); W.themeDay=ks[0]; W.themeTag=TH[ks[0]]; render(); return; }
   if(t.dataset.wzgroup){ const W=wizDraft(); const g=dishGroups().find(x=>x.k===t.dataset.wzgroup); const sel=new Set(W.selected||[]); const allOn=g.ids.every(id=>sel.has(id)); g.ids.forEach(id=>{ if(allOn) sel.delete(id); else sel.add(id); }); W.selected=Array.from(sel); render(); return; }
   if(t.dataset.undo){ document.getElementById('toast').hidden=true; undo(t.dataset.undo); return; }
   if(t.dataset.day!=null){ if(t.dataset.day==='all') UI.days={}; else { const d=+t.dataset.day; UI.days[d]=!UI.days[d]; } render(); return; }
@@ -1869,6 +1959,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('change', e=>{
   const c = e.target;
   if(c.id==='kort-f'){ kortPreview(); return; }
+  if(c.dataset && c.dataset.wzthemedish!=null){ const W=wizDraft(); const TH=themesOf(W); TH[+c.dataset.wzthemedish]='dish:'+c.value; W.themes=TH; render(); return; }
   if(husChange(c)) return;
   if(c.dataset && c.dataset.ppld){ const k=c.dataset.ppld; const w=+k.split('-')[0]; const v=c.value===''?null:+c.value; write('app/setup',{pplDay:{[k]: (v===null||v===servingsWeek(w)) ? null : v}}, false, {nolog:true}); applyConfig(); render(); return; }
   if(c.id==='import-new'){ readFile(c, txt=>{ try{ parseImport(txt); }catch(err){ toast('Dette ser ikke ut som en flyttefil fra Middagshjulet.'); return; } try{ localStorage.setItem('mh-import', txt); }catch(err){} const id=newHid(); try{ localStorage.setItem('mh-hid', id); }catch(err){} location.hash='h='+id; location.reload(); }); return; }
@@ -1884,7 +1975,9 @@ function handleForm(f){
   if(f.hasAttribute('data-forslagform')){ forslagSend(); return; }
   if(f.hasAttribute('data-fbform')){ feedbackSend(); return; }
   if(frysForm(f)) return;
-  if(f.hasAttribute('data-packform')){ const n=UI.pack.split('|')[0]; const q=parseFloat(String(document.getElementById('pack-q').value).replace(',','.'));
+  if(f.hasAttribute('data-packform')){ let n=UI.pack.split('|')[0];
+    if(!n){ const raw=(document.getElementById('pack-n').value||'').trim(); if(!raw){ toast('Skriv hvilken vare det gjelder.'); return; } n = itemNames()[raw.toLowerCase()] || raw; }
+    const q=parseFloat(String(document.getElementById('pack-q').value).replace(',','.'));
     if(!(q>0)){ toast('Skriv hvor mye som er i én pakke.'); return; }
     const pk={n:n, q:q, u:document.getElementById('pack-u').value, e:document.getElementById('pack-e').value};
     UI.pack=null; write('app/basis',{pack:{[n.toLowerCase()]:pk}}); return; }
@@ -1935,8 +2028,8 @@ document.addEventListener('click', e=>{ const b=e.target.closest('button[data-su
 document.addEventListener('keydown', e=>{ if(e.key!=='Enter') return; const t=e.target; if(!t || t.tagName!=='INPUT' || t.type==='checkbox') return; const f=t.closest('form'); if(!f) return; e.preventDefault(); handleForm(f); });
 document.addEventListener('input', e=>{ if(e.target.id==='kort-v'){ kortPreview(); return; } if(e.target.id==='pantry-q'){ UI.pq=e.target.value; const r=document.getElementById('pantry-res'); if(r) r.innerHTML=pantryResults(); } });
 document.addEventListener('toggle', e=>{ const d=e.target; if(d && d.dataset && d.dataset.openkey) UI.open[d.dataset.openkey]=d.open; }, true);
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && (UI.sheet||UI.edit||UI.add||UI.news||UI.husEdit||UI.kort||UI.kortEdit||UI.recipe||UI.pack||UI.move||UI.frys||UI.forslag||UI.feedback)){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; render(); } });
-document.getElementById('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet'){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; render(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && (UI.sheet||UI.edit||UI.add||UI.news||UI.husEdit||UI.kort||UI.kortEdit||UI.recipe||UI.pack||UI.move||UI.frys||UI.forslag||UI.feedback||UI.help)){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); } });
+document.getElementById('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet'){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); } });
 
 // ---------- Rolig oppdatering: ikke tegn siden på nytt mens noen berører eller scroller ----------
 const lastSnap = {};
