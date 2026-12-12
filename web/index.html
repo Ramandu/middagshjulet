@@ -183,6 +183,15 @@ details.sjekk{border:1px solid var(--line);border-radius:12px;background:var(--s
 details.sjekk summary{padding:10px 12px}
 details.sjekk > p,details.sjekk > ul{margin:0;padding:0 12px 10px}
 .pchip.small{padding:4px 10px;font-size:13px;flex:0 0 auto}
+.stepper{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:2px}
+.stepper .stp{width:34px;height:34px;border-radius:999px;border:0;background:transparent;font-size:20px;line-height:1;color:inherit}
+.stepper .stp:disabled{opacity:.35}
+.stepper .stv{display:flex;flex-direction:column;align-items:center;min-width:30px;line-height:1.05}
+.stepper .stv small{font-size:10px;opacity:.7}
+.stepper .stv b{font-size:16px}
+.stepper.unset .stv b{opacity:.55;font-weight:500}
+.item.short .stepper{border-color:var(--accent)}
+.shortn{font-weight:600}
 .addrow.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .addrow.wrap input{grid-column:1/-1;flex:none}
 .secsel{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;max-width:100%;min-width:0}
@@ -347,7 +356,7 @@ const D = {
  taco:{n:'Taco',tags:['tex'],t:'40 min',url:'https://www.matprat.no/oppskrifter/familien/taco/',rating:'Matprat · 4,5 av 5',note:'Matprats oppskrift er for 4. Grønnsakene, osten og sausene settes frem i skåler, så alle lager sin egen. Paprika er lagt til.',i:[['Kjøttdeig',500,'g','k',1],['Tacoskjell eller tortillalefser',1,'pk','b'],['Revet ost',250,'g','m'],['Agurk',1,'stk','g'],['Tomater',3,'stk','g'],['Paprika',1,'stk','g'],['Hjertesalat',1,'stk','g',1],['Rømme',1,'beger','m'],['Salsa',1,'glass','t'],['Guacamole',1,'boks','m']],k:[['Tacokrydder',1,'pose'],['Mais',1,'boks'],['Løk',1,'stk'],['Matolje',null,'']]},
  enchiladas:{n:'Enchiladas med spinat og artisjokk',tags:['tex','veg'],t:'1 t',url:'https://vegetarentusiast.no/enchiladas/',note:'Vegetarentusiasts oppskrift er for 4. Guacamole og salsa er med. Edamame er valgfritt.',i:[['Tortillalefser, store',8,'stk','b'],['Rødløk',2,'stk','g'],['Artisjokkhjerter',1,'boks','t'],['Spinat, fersk',250,'g','g'],['Edamamebønner (valgfritt)',1,'pose','z'],['Kokoskrem eller crème fraîche',1,'beger','m'],['Revet ost',1,'pose','m'],['Koriander, fersk',1,'potte','g'],['Avokado',3,'stk','g'],['Lime',2,'stk','g'],['Syltet jalapeño',1,'glass','t'],['Cherrytomater',150,'g','g'],['Rød chili',1,'stk','g']],k:[['Sorte bønner',1,'boks'],['Tomatpuré',6,'ss'],['Buljong',1,'terning'],['Chilipulver',null,''],['Spisskummen',null,''],['Oregano',null,''],['Hvitløk',10,'fedd'],['Soyasaus',null,''],['Olivenolje',null,'']]},
  quesadillas:{n:'Quesadillas',tags:['tex'],t:'15 min',url:'https://www.tine.no/oppskrifter/middag-og-hovedretter/kylling-og-fjarkre/quesadilla-med-kylling',rating:'Tine · 4 av 5',note:'Tines oppskrift er for 4. Kyllingen kan byttes med bønner eller rester.',i:[['Kyllingfilet',375,'g','k',1],['Tortillalefser, store',5,'stk','b'],['Revet ost',375,'g','m'],['Paprika',1,'stk','g'],['Vårløk',1,'bunt','g',1],['Rømme',1,'beger','m'],['Lime',1,'stk','g']],k:[['Tacokrydder',1,'pose'],['Mais',1,'boks'],['Smør',1,'ss']]},
- chili:{n:'Chili con carne med ris',tags:['tex'],t:'40 min',url:'https://www.matprat.no/oppskrifter/rask/chili-con-carne/',rating:'Matprat · 4,7 av 5',note:'Matprats oppskrift er for 4. Mye er passiv putring. Ta ut barnas porsjon før ekstra chili. Ris, rømme og ost er tilbehør.',i:[['Kjøttdeig',500,'g','k',1],['Rød chili',1,'stk','g'],['Chilibønner',1,'boks','t'],['Paprika, rød',1,'stk','g'],['Paprika, grønn',1,'stk','g'],['Rømme',1,'beger','m'],['Revet ost',1,'pose','m']],k:[['Løk',1,'stk'],['Hvitløk',3,'fedd'],['Hermetiske tomater',1,'boks'],['Chilipulver',2,'ts'],['Spisskummen',0.5,'ts'],['Salt',0.5,'ts'],['Matolje',null,''],['Ris',500,'g']]},
+ chili:{n:'Chili con carne med ris',tags:['tex'],t:'60 min',url:'https://meny.no/oppskrifter/gryte/hjemmelaget-chili-con-carne',rating:'Meny · 4,3 av 5',note:'Menys oppskrift er for 4, regnet om til 5. Krydderne røres til en pasta med litt vann før de stekes med grønnsakene. Gryta putrer en halvtime. Ta ut barnas porsjon før chilien. Ris og rømme er tilbehør.',i:[['Kjøttdeig',500,'g','k'],['Bacon',1,'pk','k'],['Rød chili',1,'stk','g'],['Stangselleri',1,'stk','g'],['Paprika, rød',3,'stk','g'],['Chipotle, tørket',1,'stk','t'],['Koriander, fersk',1,'potte','g',1],['Rømme',1,'beger','m']],k:[['Løk',3,'stk'],['Hvitløk',3,'fedd'],['Hermetiske tomater',1,'boks'],['Kidneybønner',1,'boks'],['Tomatpuré',1,'ss'],['Buljong',2.5,'dl'],['Spisskummen',1,'ts'],['Koriander, malt',0.5,'ts'],['Oregano',0.5,'ts'],['Kanel',0.5,'ts'],['Olivenolje',null,''],['Salt',null,''],['Pepper',null,''],['Ris',500,'g']]},
  pizza:{n:'Pizza i langpanne',tags:['helg'],t:'1 t 20 min',url:'https://www.matprat.no/oppskrifter/kos/langpannepizza/',rating:'Matprat · 4,7 av 5',note:'Matprats langpannepizza med kjøttdeig, oppskriften er for 4. Deigen skal heve til dobbel størrelse. Skinke eller pepperoni passer også som fyll.',i:[['Gjær, fersk',1,'pk','m'],['Kjøttdeig',500,'g','k',1],['Revet ost',375,'g','m'],['Paprika, rød',1,'stk','g']],k:[['Hvetemel',9,'dl'],['Matolje',2.5,'ss'],['Salt',0.5,'ts'],['Smør',null,''],['Løk',1,'stk'],['Hvitløk',1,'fedd'],['Tomatpuré',2.5,'ss'],['Hermetiske tomater',1,'boks'],['Oregano',3,'ts'],['Sukker',2.5,'ts']]},
  korma:{n:'Saritas chicken korma med ris og naan',c:'Indisk',tags:[],t:'20 min',note:'Ferdig saus fra butikken. Ris fra skapet.',i:[['Kyllingfilet',800,'g','k',1],['Saritas korma-saus',1,'glass','t'],['Naanbrød',1,'pk','b']],k:[['Ris',500,'g']]},
  fiskekaker:{n:'Fiskekaker og makaronistuing',tags:['fisk'],t:'25 min',url:'https://www.matprat.no/oppskrifter/familien/hverdagskaker/',rating:'Matprat · 4,8 av 5',note:'Makaronistuingen er fra Matprats «Hverdagskaker» (kjøttkaker med stuing), oppskriften er for 4. Her med fiskekaker, og gulrøtter som råkost.',i:[['Fiskekaker',800,'g','f',1],['Gulrøtter',5,'stk','g']],k:[['Makaroni',4.5,'dl'],['Smør',2.5,'ss'],['Hvetemel',4,'ss'],['Melk',6,'dl'],['Muskat',null,''],['Salt',null,''],['Pepper',null,'']]},
@@ -472,7 +481,8 @@ function write(path, patch, replace, opts){
   if(replace) setDoc(path, clone(patch)); else merge(docOf(path), clone(patch));
   if(logged){ S.log={items:logged.items}; if(!(opts&&opts.quiet)) UI.lastUndo = logged.entry.id; persistLog(); }
   saveLocal(); render();
-  if(logged && !(opts&&opts.quiet)) toast(logged.entry.label, logged.entry.id);
+  if(logged && !(opts&&opts.quiet)) toast((opts&&opts.msg) || logged.entry.label, logged.entry.id);
+  else if(opts && opts.msg) toast(opts.msg);
   if(!db) return;
   const full = clone(docOf(path));
   queues[path] = (queues[path]||Promise.resolve()).then(()=>{
@@ -564,7 +574,21 @@ function pantryByName(n){ const l=n.trim().toLowerCase(); return basisList().fin
 function pantryNames(){ const m={}; basisList().forEach(b=>{ m[b.n.toLowerCase()]=b; }); return m; }
 function skapNeeds(w, days){ const dishOn=dishScaler(); const out={}; const PN=pantryNames(); for(let d=0; d<7; d++){ if(days && days.indexOf(d)<0) continue; const dish=dishOn(w,d); if(!dish) continue; const ov=dayOv(w,d); if(ov && ov.had) continue; const fz=((ov&&ov.frys)||[]).concat(frysUsed(weekDoc(w), d)); const mult=isDouble(w,d)?2:1; (dish.k||[]).concat((dish.i||[]).filter(r=>PN[r[0].toLowerCase()])).forEach(r=>{ if(fz.length && fz.some(n=>frysMatch(n, r[0]))) return; const key=r[0].toLowerCase(); const o=out[key]||(out[key]={n:r[0],parts:{},for:[]}); if(r[1]!=null){ o.parts[r[2]]=(o.parts[r[2]]||0)+r[1]*mult; } if(o.for.indexOf(DAYN[d])<0) o.for.push(DAYN[d]); }); } return out; }
 function needQty(o){ return Object.keys(o.parts).map(u=>qtyStr(o.parts[u],u)).join(' + '); }
-function toggleLowByName(n){ const b=pantryByName(n); if(b){ write('app/basis',{low:{[b.id]:!S.basis.low[b.id]}}); } else { const id='u'+Date.now().toString(36); write('app/basis',{basisAdd:{[id]:{n:n,g:guessGroup(n)}}, low:{[id]:true}}); } }
+// Antall i skapet: for varer som telles i hele enheter (bokser, stk, pakker) kan dere si hvor mange dere har
+// denne uka (ukedokumentets «har»). Har dere færre enn rettene trenger, kommer resten på handlelista.
+const COUNT_U = ['stk','boks','pk','pose','glass','flaske','kartong','beger','potte','bunt','terning'];
+function needCount(o){ const pk=packOf(o.n); let n=0, e=null; for(const u in o.parts){ const q=o.parts[u]; let e2, add;
+    if(pk && u===pk.e){ e2=pk.e; add=q; } else if(pk && unitFactor(u,pk.u)){ e2=pk.e; add=q*unitFactor(u,pk.u)/pk.q; } else if(COUNT_U.indexOf(u)>=0){ e2=u; add=q; } else return null;
+    if(e && e!==e2) return null; e=e2; n+=add; }
+  return e ? {n:Math.max(1,Math.ceil(n-1e-6)), e:e} : null; }
+function harOf(w, b, nc){ if(!b || !nc) return null; if(S.basis.low[b.id]) return 0; const H=weekDoc(w).har||{}; return H[b.id]==null ? null : H[b.id]; }
+function cntStr(n,e){ return n===1 ? '1 '+e : packStr(n,e); }
+function lowTargetOf(w){ const di = ((daysSince%7)+7)%7; return (w===curW && CFG.padDay>=0 && di>0 && di<=CFG.padDay) ? 'paafyll' : 'stor'; }
+// Sier fra hvor en vare som er merket tom, havner (se buildList).
+function lowMsg(id, n){ const w=Math.max(curW,0); const t=lowTargetOf(w); const wd=weekDoc(w);
+  if(wd.checked[t+'|b|'+id]) return n+' er krysset av som kjøpt denne uka, så den kommer på lista til neste uke.';
+  return n+' er lagt på '+(CFG.padDay<0 ? 'handlelista' : t==='paafyll' ? 'påfyllslista' : 'storhandelslista')+'.'; }
+function toggleLowByName(n){ const b=pantryByName(n); if(b){ const on=!S.basis.low[b.id]; write('app/basis',{low:{[b.id]:on}}, false, on?{msg:lowMsg(b.id, b.n)}:null); } else { const id='u'+Date.now().toString(36); write('app/basis',{basisAdd:{[id]:{n:n,g:guessGroup(n)}}, low:{[id]:true}}, false, {msg:lowMsg(id, n)}); } }
 
 function buildList(w, days, incl){
   const dishOn = dishScaler(); const wd = weekDoc(w);
@@ -588,18 +612,23 @@ function buildList(w, days, incl){
     });
   }
   for(const k in (wd.extra||{})){ const e=wd.extra[k]; if(e) add(e.t||'stor','x|'+k,{n:e.n,s:e.s||'a',for:[],tag:'ekstra',extra:k}); }
-  if(days && !incl) return packify(applyMoves(out, wd));
-  fasteList().forEach(f=>add('stor','f|'+f.id,{n:f.n,s:f.s,for:[],tag:'fast'}));
   // Det som er tomt i skapet, kommer på neste handletur: storhandelen, eller påfyllet hvis storhandelen
   // denne uka allerede er gjort (fra dagen etter handledagen til og med påfyllsdagen).
-  const di = ((daysSince%7)+7)%7;
-  const lowTarget = (w===curW && CFG.padDay>=0 && di>0 && di<=CFG.padDay) ? 'paafyll' : 'stor';
-  const needs = skapNeeds(w, days); basisList().forEach(b=>{ const k='b|'+b.id; const inStor=!!wd.checked['stor|'+k], inPad=!!wd.checked['paafyll|'+k];
+  const lowTarget = lowTargetOf(w);
+  if(days && !incl){ addShort(); return packify(applyMoves(out, wd)); }
+  fasteList().forEach(f=>add('stor','f|'+f.id,{n:f.n,s:f.s,for:[],tag:'fast'}));
+  addShort(true);
+  function addShort(withLow){ const needs = skapNeeds(w, days); basisList().forEach(b=>{ const k='b|'+b.id; const inStor=!!wd.checked['stor|'+k], inPad=!!wd.checked['paafyll|'+k];
     // Krysset av = kjøpt. Er den merket tom igjen etterpå, er det et nytt behov til neste tur.
     const targets = new Set(); if(inStor) targets.add('stor'); if(inPad) targets.add('paafyll');
-    if(S.basis.low[b.id] && !(lowTarget==='stor' ? inStor : inPad)) targets.add(lowTarget);
-    if(!targets.size) return; const nd=needs[b.n.toLowerCase()];
-    targets.forEach(t=>add(t,k,{n:b.n,s:pantrySec(b),for:nd?nd.for.slice():[],tag:'tomt',basis:b.id,qs:nd?needQty(nd):''})); });
+    const nd=needs[b.n.toLowerCase()]; const nc=nd?needCount(nd):null; const low=!!S.basis.low[b.id];
+    const har=low?null:harOf(w,b,nc); const short = har!=null && har<nc.n ? nc.n-har : 0;
+    // Med «Handle til dager» tas bare det de valgte rettene trenger med (withLow=false).
+    const want = short || (low && (withLow || nd));
+    if(!withLow && !want && !(nd && targets.size)) return;
+    if(want && !(lowTarget==='stor' ? inStor : inPad)) targets.add(lowTarget);
+    if(!targets.size) return;
+    targets.forEach(t=>add(t,k,{n:b.n,s:pantrySec(b),for:nd?nd.for.slice():[],tag:short?'mangler':'tomt',basis:b.id,qs:short?cntStr(short,nc.e):nd?needQty(nd):'',pk:short?'har '+har+' av '+nc.n:undefined})); }); }
   return packify(applyMoves(out, wd));
 }
 // ---------- Pakkestørrelser ----------
@@ -714,11 +743,13 @@ function renderWeek(w){
   });
   let sjekk = '';
   if(days || UI.seg==='stor'){ const nd = skapNeeds(w, days); const ks = Object.keys(nd).sort((a,b)=>nd[a].n.localeCompare(nd[b].n,'nb'));
-    if(ks.length) sjekk = '<details class="sjekk" id="sjekk-'+w+'"'+(UI.open['sjekk']?' open':'')+' data-openkey="sjekk"><summary><span><b>Sjekk i skapet</b> <span class="note">· '+ks.length+' varer '+(days?'disse middagene':'ukas middager')+' trenger</span></span><span class="note">'+ks.filter(k=>{const b=pantryByName(nd[k].n); return b&&S.basis.low[b.id];}).length+' mangler</span></summary><p class="note">Trykk «Mangler» på det dere er tomme for, så kommer det på lista. Resten regner vi med at dere har.</p><ul class="items">'+ks.map(k=>{ const o=nd[k]; const b=pantryByName(o.n); const low=!!(b&&S.basis.low[b.id]); const q=needQty(o);
+    if(ks.length) sjekk = '<details class="sjekk" id="sjekk-'+w+'"'+(UI.open['sjekk']?' open':'')+' data-openkey="sjekk"><summary><span><b>Sjekk i skapet</b> <span class="note">· '+ks.length+' varer '+(days?'disse middagene':'ukas middager')+' trenger</span></span><span class="note">'+ks.filter(k=>{const b=pantryByName(nd[k].n); if(!b) return false; if(S.basis.low[b.id]) return true; const nc=needCount(nd[k]); const h=harOf(w,b,nc); return h!=null && h<nc.n;}).length+' mangler</span></summary><p class="note">Trykk «Mangler» på det dere er tomme for, så kommer det på lista. Står det et antall, trykk − og + til det stemmer med det dere har. Det som mangler, kommer på lista. Resten regner vi med at dere har.</p><ul class="items">'+ks.map(k=>{ const o=nd[k]; const b=pantryByName(o.n); const low=!!(b&&S.basis.low[b.id]); const q=needQty(o); const nc=b?needCount(o):null;
+      if(nc){ const h=harOf(w,b,nc); const shown=h==null?nc.n:h; const short=h!=null&&h<nc.n?nc.n-h:0; const bought=!!(wd.checked['stor|b|'+b.id]||wd.checked['paafyll|b|'+b.id]);
+        return '<li class="item'+(short?' short':'')+'"><span class="nm" style="flex:1">'+esc(o.n)+'<span class="for">'+o.for.join(', ')+' · trenger '+esc(cntStr(nc.n,nc.e))+(short?' · <b class="shortn">'+(bought?'kjøpt '+short:short+' på lista')+'</b>':'')+'</span></span><span class="stepper'+(h==null?' unset':'')+'" role="group" aria-label="Antall '+esc(o.n)+' dere har"><button class="stp" type="button" data-har="'+w+'|'+b.id+'|-1|'+nc.n+'" aria-label="Har én mindre"'+(shown<=0?' disabled':'')+'>−</button><span class="stv"><small>Har</small><b>'+shown+'</b></span><button class="stp" type="button" data-har="'+w+'|'+b.id+'|1|'+nc.n+'" aria-label="Har én til">+</button></span></li>'; }
       return '<li class="item"><span class="nm" style="flex:1">'+esc(o.n)+'<span class="for">'+o.for.join(', ')+(q?' · '+esc(q):'')+'</span></span><button class="pchip small" data-lowname="'+esc(o.n)+'" aria-pressed="'+low+'">'+(low?'Mangler':'Har')+'</button></li>'; }).join('')+'</ul></details>'; }
   if(!groups) groups = '<p class="empty">'+(days ? 'Ingenting å kjøpe til '+daysLabel(days)+'. Alt står i skapet.' : UI.seg==='paafyll' ? 'Ingen kortholdbare varer trengs på påfyllsdagen denne uka.' : 'Lista er tom.')+'</p>';
   const dayChips = '<div class="daypick" role="group" aria-label="Handle til dager"><span class="note">Handle til:</span><button class="dchip" data-day="all" aria-pressed="'+!days+'">Hele uka</button>'+DAYN.map((dn,d)=>{ const date=addDays(ws,d); const isT=+date===+today; const dish=all[dishAt(w,d)]; return '<button class="dchip'+(isT?' istoday':'')+'" data-day="'+d+'" aria-pressed="'+!!UI.days[d]+'" title="'+esc(dish?dish.n:'')+'">'+dn+'<small>'+(isT?'i dag':fmt(date))+'</small></button>'; }).join('')+'</div>';
-  const segHint = days ? '<p class="note">Viser varene til '+esc(daysLabel(days))+'. '+(UI.dayExtras?'Faste ukevarer og det som er tomt i skapet er tatt med.':'Faste ukevarer og det som er tomt i skapet er skjult.')+' <button class="linkish" data-dayextras>'+(UI.dayExtras?'Skjul dem':'Ta dem med')+'</button></p>' : UI.seg==='paafyll'
+  const segHint = days ? '<p class="note">Viser varene til '+esc(daysLabel(days))+'. '+(UI.dayExtras?'Faste ukevarer og alt som er tomt i skapet er tatt med.':'Det som mangler i skapet til disse middagene, er med. Faste ukevarer og andre tomme skapvarer er skjult.')+' <button class="linkish" data-dayextras>'+(UI.dayExtras?'Skjul dem':'Ta dem med')+'</button></p>' : UI.seg==='paafyll'
     ? '<p class="note">Kortholdbare ting, som fersk koriander, spinat og salat, til retter senere i uka, og det dere har merket som tomt i skapet etter storhandelen. Holder datoen til dagen retten skal lages, kan dere like gjerne kjøpe dem på handledagen.</p>'
     : '<p class="note">Alt til uka'+(dblDays(w).length?' ('+dblDays(w).map(d=>DAYLONG[d]).join('s- og ')+'sretten er doblet, så det blir rester til '+DAYLONG[CFG.restDay]+')':'')+', faste ukevarer og det dere har merket som tomt i skapet. Varer merket «sjekk dato» brukes sent i uka. Velg en pakke med dato som holder til den dagen.</p>';
   return '<section class="panel" aria-labelledby="h-w'+w+'">'+
@@ -909,7 +940,7 @@ function renderSkapet(){
     '<div class="card"><div class="cardhead"><h2>Noe som er tomt?</h2><p class="note">Søk opp varen og trykk på den, så kommer den på handlelista. Finnes den ikke, legger dere den til med en gang.</p></div>'+
     '<div class="form"><input id="pantry-q" class="search" type="search" autocomplete="off" placeholder="F.eks. kanel, balsamico, kikerter" aria-label="Søk i skapet"><div id="pantry-res">'+pantryResults()+'</div></div></div>'+
     renderFrysCard()+
-    '<div class="card"><div class="cardhead"><h2>Tomt nå</h2><p class="note">'+(low.length?'Står på storhandelslista. Trykk for å fjerne.':'Ingenting er merket som tomt.')+'</p></div>'+
+    '<div class="card"><div class="cardhead"><h2>Tomt nå</h2><p class="note">'+(low.length?(CFG.padDay<0?'Står på handlelista.':lowTargetOf(Math.max(curW,0))==='paafyll'?'Står på påfyllslista, siden storhandelen denne uka er gjort.':'Står på storhandelslista.')+' Trykk for å fjerne.':'Ingenting er merket som tomt.')+'</p></div>'+
     (low.length?'<div class="pantry">'+low.map(x=>'<button class="pchip" data-low="'+x.id+'" aria-pressed="true">'+esc(x.n)+'</button>').join('')+'</div>':'<div style="height:6px"></div>')+'</div>'+
     '<div class="card"><div class="cardhead"><h2>Hyllene</h2><p class="note">Alt dere pleier å ha hjemme, også ting i kjøleskapet og storinnkjøp som løk og hvitløk. Står en vare her, havner den på «Sjekk i skapet» i stedet for handlelista, i alle oppskrifter.</p></div>'+groups+'</div>'+
     renderStore()+renderPacks()+
@@ -955,6 +986,11 @@ function renderAdd(el){
 // ---------- Nytt i Middagshjulet ----------
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
+  {id:'2026-12-12', title:'12. desember', items:[
+    ['Tell det dere har i skapet', 'Under «Sjekk i skapet» står det et antall ved bokser, pakker og annet som telles. Trykk − og + til det stemmer med det dere har. Mangler dere noe, kommer resten på handlelista, f.eks. «2 bokser» hakkede tomater.'],
+    ['Det som mangler, er med når dere handler til én dag', 'Velger dere bare noen dager under «Handle til dager», kommer nå det dere har merket som manglende i skapet til de middagene, med på lista. Når dere trykker «Mangler», står det også om varen havnet på storhandels- eller påfyllslista.'],
+    ['Ny oppskrift på chili con carne', 'Chili con carne følger nå Menys oppskrift, med bacon, kidneybønner og egen krydderblanding.'],
+  ]},
   {id:'2026-12-06', title:'6. desember', items:[
     ['Dagene i «Flytt» står i rekkefølge', 'Når dere flytter en middag, står dagene nå alltid i datorekkefølge, med i dag først. Raske retter er merket som før.'],
     ['Ny pakkestørrelse under Skapet', 'Under Skapet → Pakkestørrelser kan dere nå legge til en ny pakkestørrelse direkte. Velg varen fra forslagene, så får den samme navn som på handlelista.'],
@@ -1017,7 +1053,7 @@ const HELP = [
   ['Handlelista', [
     ['Hvor er den?', 'Under ukeplanen i hver uke. Alle som bruker lenken, ser de samme avkrysningene.'],
     ['Handle til noen dager', 'Under «Handle til» velger dere hvilke middager dere handler til nå.'],
-    ['Sjekk i skapet', 'Det rettene trenger som dere vanligvis har hjemme. Trykk «Mangler» på det som er tomt, så kommer det på lista.'],
+    ['Sjekk i skapet', 'Det rettene trenger som dere vanligvis har hjemme. Trykk «Mangler» på det som er tomt, så kommer det på lista. Står det et antall (bokser, pakker, stk), trykk − og + til det stemmer med det dere har. Det som mangler, kommer på lista. Antallet gjelder bare denne uka.'],
     ['Endre varer', 'Trykk «Endre varer» øverst på lista. Da kan dere velge avdeling, legge en vare i skapet («Til skapet») og sette pakkestørrelse («Pakke»).'],
     ['Påfyll', 'Holder ikke en ferskvare hele uka, trykk «→ Påfyll» på den i storhandelslista.'],
     ['Fra fryseren', 'Ligger noe i fryseren som en rett trenger, står det øverst på lista. Trykk «Bruk fra fryseren», så kommer det ikke på lista.'],
@@ -1905,7 +1941,11 @@ document.addEventListener('click', e=>{
     if(UI.pickFast){ if(dayOv(w,d)) setWeek(w,{day:{[d]:null}}); write('app/plan',{swaps:{[key]: id===baseAt(w,d) ? null : id}}); toast(DAYN[d]+' i Uke '+(w+1)+', fast i planen: '+allDishes()[id].n); }
     else { setWeek(w,{day:{[d]: ovVal(w,d,id,null,false)}}); toast(DAYN[d]+' denne uka: '+allDishes()[id].n+'. Neste runde kommer den vanlige planen tilbake.'); }
     return; }
-  if(t.dataset.low){ const id=t.dataset.low; write('app/basis',{low:{[id]:!S.basis.low[id]}}); return; }
+  if(t.dataset.low){ const id=t.dataset.low; const on=!S.basis.low[id]; const b=basisList().find(x=>x.id===id); write('app/basis',{low:{[id]:on}}, false, on&&b?{msg:lowMsg(id, b.n)}:null); return; }
+  if(t.dataset.har){ const p=t.dataset.har.split('|'); const w=+p[0], id=p[1], dl=+p[2], need=+p[3]; const H=weekDoc(w).har||{}; const low=!!S.basis.low[id];
+    const cur = low ? 0 : (H[id]==null ? need : H[id]); const nv = Math.max(0, cur+dl);
+    if(low && nv>0) write('app/basis',{low:{[id]:false}});
+    setWeek(w,{har:{[id]:nv}}); return; }
   if(t.dataset.lowname){ toggleLowByName(t.dataset.lowname); return; }
   if(t.hasAttribute('data-addpantry')){ const n=UI.pq.trim(); if(!n) return; const g=(document.getElementById('pantry-g')||{}).value||guessGroup(n); const id='u'+Date.now().toString(36); UI.pq=''; const qi=document.getElementById('pantry-q'); if(qi) qi.value=''; write('app/basis',{basisAdd:{[id]:{n:n,g:g}}, low:{[id]:true}}); toast(n+' er lagt i skapet og merket som tomt.'); return; }
   if(t.hasAttribute('data-newhouse')){ const id=newHid(); try{ localStorage.setItem('mh-hid', id); }catch(e){} location.hash='h='+id; location.reload(); return; }
@@ -1951,7 +1991,7 @@ document.addEventListener('click', e=>{
   if(t.hasAttribute('data-news')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=true; render(); return; }
   if(t.dataset.delextra){ const [w,k]=t.dataset.delextra.split('|'); setWeek(+w,{extra:{[k]:null}}); return; }
   if(t.dataset.delcustom){ const id=t.dataset.delcustom; if(usage(id).length){ toast('Bytt ut retten i planen før du sletter den.'); return; } UI.edit=null; write('app/plan',{custom:{[id]:null}}); toast('Retten er slettet.'); return; }
-  if(t.dataset.reset){ const w=+t.dataset.reset; const wd=weekDoc(w); const ch={}; Object.keys(viewOf(w).cur).forEach(k=>{ if(wd.checked[k]) ch[k]=false; }); setWeek(w,{checked:ch}); toast('Avkrysningene er fjernet.'); return; }
+  if(t.dataset.reset){ const w=+t.dataset.reset; const wd=weekDoc(w); const ch={}; Object.keys(viewOf(w).cur).forEach(k=>{ if(wd.checked[k]) ch[k]=false; }); const H=wd.har||{}; const hr={}; Object.keys(H).forEach(k=>{ hr[k]=null; }); setWeek(w,{checked:ch, har:hr}); toast('Avkrysningene er fjernet.'); return; }
   if(t.dataset.copy){ const txt=listText(+t.dataset.copy);
     const fb = ()=>{ const box=document.getElementById('copyfb'); box.innerHTML='<textarea class="copyfb" readonly aria-label="Handleliste som tekst"></textarea>'; const ta=box.firstChild; ta.value=txt; ta.focus(); ta.select(); toast('Merk teksten og kopier den.'); };
     try{ navigator.clipboard.writeText(txt).then(()=>toast('Lista er kopiert.'), fb); }catch(_){ fb(); } return; }

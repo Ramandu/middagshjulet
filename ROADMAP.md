@@ -47,6 +47,7 @@ En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner t
 
 ## Sluppet
 
+- **2026-12-12:** antall i skapet med − og + under «Sjekk i skapet», og chili con carne etter Menys oppskrift (#37), og det som mangler i skapet kommer med når man handler til bestemte dager, med melding om hvilken liste varen havnet på (#38).
 - **2026-12-06:** dagene i «Flytt» i datorekkefølge (#30), ny pakkestørrelse under Skapet og «Endre varer» på handlelista (#31), hjelp med «?» øverst (#32), medlemskort steg for steg (#33), og flere temadager med flere typer og fast rett (#34).
 - **2026-12-05:** ny rett, hummus med krydret kjøttdeig, med tahini og granateplemolasse i standardskapet (#27), og «Flytt» til en dag i uka før med dobbel porsjon (#28).
 - **2026-11-27:** meld fra om feil og ønsker under Oppsett (#22), «Fra fryseren» på handlelista når noe i fryseren passer til ukas retter (#23), kartong som pakning og omregning mellom liter og desiliter (#24), og dobbel porsjon følger dagen når middagen flyttes (#25).
