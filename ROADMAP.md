@@ -5,6 +5,8 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 ## Neste versjon
 
 - **Antall i skapet:** under «Sjekk i skapet» får varer som telles i hele enheter (boks, stk, pakke osv.) en teller med − og +. Har dere færre enn ukas retter trenger, kommer resten på handlelista med antall. Antallet lagres per uke (`har` i ukedokumentet) og nullstilles med «Nullstill». Varer med pakkestørrelse regnes om til pakker.
+- **Mangler i skapet med «Handle til dager»:** skapvarer merket som tomme vises nå når de valgte rettene trenger dem. Før var de skjult, så f.eks. mango chutney til lørdagens korma forsvant når lista bare gjaldt lørdag. Andre tomme skapvarer er fortsatt skjult til man trykker «Ta dem med».
+- **Melding om hvilken liste:** «Mangler» sier nå om varen havnet på storhandels- eller påfyllslista, eller på neste ukes liste hvis den allerede er krysset av. «Tomt nå» under Skapet sier riktig liste (før sto det alltid «storhandelslista»).
 - **Chili con carne** følger Menys oppskrift (regnet om fra 4 til 5 porsjoner).
 
 ## Vurderes for neste versjon
