@@ -4,7 +4,8 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-Ingenting ennå.
+- **Antall i skapet:** under «Sjekk i skapet» får varer som telles i hele enheter (boks, stk, pakke osv.) en teller med − og +. Har dere færre enn ukas retter trenger, kommer resten på handlelista med antall. Antallet lagres per uke (`har` i ukedokumentet) og nullstilles med «Nullstill». Varer med pakkestørrelse regnes om til pakker.
+- **Chili con carne** følger Menys oppskrift (regnet om fra 4 til 5 porsjoner).
 
 ## Vurderes for neste versjon
 
