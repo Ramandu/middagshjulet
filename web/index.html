@@ -481,7 +481,8 @@ function write(path, patch, replace, opts){
   if(replace) setDoc(path, clone(patch)); else merge(docOf(path), clone(patch));
   if(logged){ S.log={items:logged.items}; if(!(opts&&opts.quiet)) UI.lastUndo = logged.entry.id; persistLog(); }
   saveLocal(); render();
-  if(logged && !(opts&&opts.quiet)) toast(logged.entry.label, logged.entry.id);
+  if(logged && !(opts&&opts.quiet)) toast((opts&&opts.msg) || logged.entry.label, logged.entry.id);
+  else if(opts && opts.msg) toast(opts.msg);
   if(!db) return;
   const full = clone(docOf(path));
   queues[path] = (queues[path]||Promise.resolve()).then(()=>{
@@ -582,7 +583,12 @@ function needCount(o){ const pk=packOf(o.n); let n=0, e=null; for(const u in o.p
   return e ? {n:Math.max(1,Math.ceil(n-1e-6)), e:e} : null; }
 function harOf(w, b, nc){ if(!b || !nc) return null; if(S.basis.low[b.id]) return 0; const H=weekDoc(w).har||{}; return H[b.id]==null ? null : H[b.id]; }
 function cntStr(n,e){ return n===1 ? '1 '+e : packStr(n,e); }
-function toggleLowByName(n){ const b=pantryByName(n); if(b){ write('app/basis',{low:{[b.id]:!S.basis.low[b.id]}}); } else { const id='u'+Date.now().toString(36); write('app/basis',{basisAdd:{[id]:{n:n,g:guessGroup(n)}}, low:{[id]:true}}); } }
+function lowTargetOf(w){ const di = ((daysSince%7)+7)%7; return (w===curW && CFG.padDay>=0 && di>0 && di<=CFG.padDay) ? 'paafyll' : 'stor'; }
+// Sier fra hvor en vare som er merket tom, havner (se buildList).
+function lowMsg(id, n){ const w=Math.max(curW,0); const t=lowTargetOf(w); const wd=weekDoc(w);
+  if(wd.checked[t+'|b|'+id]) return n+' er krysset av som kjøpt denne uka, så den kommer på lista til neste uke.';
+  return n+' er lagt på '+(CFG.padDay<0 ? 'handlelista' : t==='paafyll' ? 'påfyllslista' : 'storhandelslista')+'.'; }
+function toggleLowByName(n){ const b=pantryByName(n); if(b){ const on=!S.basis.low[b.id]; write('app/basis',{low:{[b.id]:on}}, false, on?{msg:lowMsg(b.id, b.n)}:null); } else { const id='u'+Date.now().toString(36); write('app/basis',{basisAdd:{[id]:{n:n,g:guessGroup(n)}}, low:{[id]:true}}, false, {msg:lowMsg(id, n)}); } }
 
 function buildList(w, days, incl){
   const dishOn = dishScaler(); const wd = weekDoc(w);
@@ -608,8 +614,7 @@ function buildList(w, days, incl){
   for(const k in (wd.extra||{})){ const e=wd.extra[k]; if(e) add(e.t||'stor','x|'+k,{n:e.n,s:e.s||'a',for:[],tag:'ekstra',extra:k}); }
   // Det som er tomt i skapet, kommer på neste handletur: storhandelen, eller påfyllet hvis storhandelen
   // denne uka allerede er gjort (fra dagen etter handledagen til og med påfyllsdagen).
-  const di = ((daysSince%7)+7)%7;
-  const lowTarget = (w===curW && CFG.padDay>=0 && di>0 && di<=CFG.padDay) ? 'paafyll' : 'stor';
+  const lowTarget = lowTargetOf(w);
   if(days && !incl){ addShort(); return packify(applyMoves(out, wd)); }
   fasteList().forEach(f=>add('stor','f|'+f.id,{n:f.n,s:f.s,for:[],tag:'fast'}));
   addShort(true);
@@ -618,8 +623,10 @@ function buildList(w, days, incl){
     const targets = new Set(); if(inStor) targets.add('stor'); if(inPad) targets.add('paafyll');
     const nd=needs[b.n.toLowerCase()]; const nc=nd?needCount(nd):null; const low=!!S.basis.low[b.id];
     const har=low?null:harOf(w,b,nc); const short = har!=null && har<nc.n ? nc.n-har : 0;
-    if(!withLow && !short) return;
-    if((low && withLow || short) && !(lowTarget==='stor' ? inStor : inPad)) targets.add(lowTarget);
+    // Med «Handle til dager» tas bare det de valgte rettene trenger med (withLow=false).
+    const want = short || (low && (withLow || nd));
+    if(!withLow && !want && !(nd && targets.size)) return;
+    if(want && !(lowTarget==='stor' ? inStor : inPad)) targets.add(lowTarget);
     if(!targets.size) return;
     targets.forEach(t=>add(t,k,{n:b.n,s:pantrySec(b),for:nd?nd.for.slice():[],tag:short?'mangler':'tomt',basis:b.id,qs:short?cntStr(short,nc.e):nd?needQty(nd):'',pk:short?'har '+har+' av '+nc.n:undefined})); }); }
   return packify(applyMoves(out, wd));
@@ -742,7 +749,7 @@ function renderWeek(w){
       return '<li class="item"><span class="nm" style="flex:1">'+esc(o.n)+'<span class="for">'+o.for.join(', ')+(q?' · '+esc(q):'')+'</span></span><button class="pchip small" data-lowname="'+esc(o.n)+'" aria-pressed="'+low+'">'+(low?'Mangler':'Har')+'</button></li>'; }).join('')+'</ul></details>'; }
   if(!groups) groups = '<p class="empty">'+(days ? 'Ingenting å kjøpe til '+daysLabel(days)+'. Alt står i skapet.' : UI.seg==='paafyll' ? 'Ingen kortholdbare varer trengs på påfyllsdagen denne uka.' : 'Lista er tom.')+'</p>';
   const dayChips = '<div class="daypick" role="group" aria-label="Handle til dager"><span class="note">Handle til:</span><button class="dchip" data-day="all" aria-pressed="'+!days+'">Hele uka</button>'+DAYN.map((dn,d)=>{ const date=addDays(ws,d); const isT=+date===+today; const dish=all[dishAt(w,d)]; return '<button class="dchip'+(isT?' istoday':'')+'" data-day="'+d+'" aria-pressed="'+!!UI.days[d]+'" title="'+esc(dish?dish.n:'')+'">'+dn+'<small>'+(isT?'i dag':fmt(date))+'</small></button>'; }).join('')+'</div>';
-  const segHint = days ? '<p class="note">Viser varene til '+esc(daysLabel(days))+'. '+(UI.dayExtras?'Faste ukevarer og det som er tomt i skapet er tatt med.':'Faste ukevarer og det som er tomt i skapet er skjult.')+' <button class="linkish" data-dayextras>'+(UI.dayExtras?'Skjul dem':'Ta dem med')+'</button></p>' : UI.seg==='paafyll'
+  const segHint = days ? '<p class="note">Viser varene til '+esc(daysLabel(days))+'. '+(UI.dayExtras?'Faste ukevarer og alt som er tomt i skapet er tatt med.':'Det som mangler i skapet til disse middagene, er med. Faste ukevarer og andre tomme skapvarer er skjult.')+' <button class="linkish" data-dayextras>'+(UI.dayExtras?'Skjul dem':'Ta dem med')+'</button></p>' : UI.seg==='paafyll'
     ? '<p class="note">Kortholdbare ting, som fersk koriander, spinat og salat, til retter senere i uka, og det dere har merket som tomt i skapet etter storhandelen. Holder datoen til dagen retten skal lages, kan dere like gjerne kjøpe dem på handledagen.</p>'
     : '<p class="note">Alt til uka'+(dblDays(w).length?' ('+dblDays(w).map(d=>DAYLONG[d]).join('s- og ')+'sretten er doblet, så det blir rester til '+DAYLONG[CFG.restDay]+')':'')+', faste ukevarer og det dere har merket som tomt i skapet. Varer merket «sjekk dato» brukes sent i uka. Velg en pakke med dato som holder til den dagen.</p>';
   return '<section class="panel" aria-labelledby="h-w'+w+'">'+
@@ -933,7 +940,7 @@ function renderSkapet(){
     '<div class="card"><div class="cardhead"><h2>Noe som er tomt?</h2><p class="note">Søk opp varen og trykk på den, så kommer den på handlelista. Finnes den ikke, legger dere den til med en gang.</p></div>'+
     '<div class="form"><input id="pantry-q" class="search" type="search" autocomplete="off" placeholder="F.eks. kanel, balsamico, kikerter" aria-label="Søk i skapet"><div id="pantry-res">'+pantryResults()+'</div></div></div>'+
     renderFrysCard()+
-    '<div class="card"><div class="cardhead"><h2>Tomt nå</h2><p class="note">'+(low.length?'Står på storhandelslista. Trykk for å fjerne.':'Ingenting er merket som tomt.')+'</p></div>'+
+    '<div class="card"><div class="cardhead"><h2>Tomt nå</h2><p class="note">'+(low.length?(CFG.padDay<0?'Står på handlelista.':lowTargetOf(Math.max(curW,0))==='paafyll'?'Står på påfyllslista, siden storhandelen denne uka er gjort.':'Står på storhandelslista.')+' Trykk for å fjerne.':'Ingenting er merket som tomt.')+'</p></div>'+
     (low.length?'<div class="pantry">'+low.map(x=>'<button class="pchip" data-low="'+x.id+'" aria-pressed="true">'+esc(x.n)+'</button>').join('')+'</div>':'<div style="height:6px"></div>')+'</div>'+
     '<div class="card"><div class="cardhead"><h2>Hyllene</h2><p class="note">Alt dere pleier å ha hjemme, også ting i kjøleskapet og storinnkjøp som løk og hvitløk. Står en vare her, havner den på «Sjekk i skapet» i stedet for handlelista, i alle oppskrifter.</p></div>'+groups+'</div>'+
     renderStore()+renderPacks()+
@@ -981,6 +988,7 @@ function renderAdd(el){
 const NEWS = [
   {id:'2026-12-07', title:'Neste versjon', items:[
     ['Tell det dere har i skapet', 'Under «Sjekk i skapet» står det et antall ved bokser, pakker og annet som telles. Trykk − og + til det stemmer med det dere har. Mangler dere noe, kommer resten på handlelista, f.eks. «2 bokser» hakkede tomater.'],
+    ['Det som mangler, er med når dere handler til én dag', 'Velger dere bare noen dager under «Handle til dager», kommer nå det dere har merket som manglende i skapet til de middagene, med på lista. Når dere trykker «Mangler», står det også om varen havnet på storhandels- eller påfyllslista.'],
     ['Ny oppskrift på chili con carne', 'Chili con carne følger nå Menys oppskrift, med bacon, kidneybønner og egen krydderblanding.'],
   ]},
   {id:'2026-12-06', title:'6. desember', items:[
@@ -1933,7 +1941,7 @@ document.addEventListener('click', e=>{
     if(UI.pickFast){ if(dayOv(w,d)) setWeek(w,{day:{[d]:null}}); write('app/plan',{swaps:{[key]: id===baseAt(w,d) ? null : id}}); toast(DAYN[d]+' i Uke '+(w+1)+', fast i planen: '+allDishes()[id].n); }
     else { setWeek(w,{day:{[d]: ovVal(w,d,id,null,false)}}); toast(DAYN[d]+' denne uka: '+allDishes()[id].n+'. Neste runde kommer den vanlige planen tilbake.'); }
     return; }
-  if(t.dataset.low){ const id=t.dataset.low; write('app/basis',{low:{[id]:!S.basis.low[id]}}); return; }
+  if(t.dataset.low){ const id=t.dataset.low; const on=!S.basis.low[id]; const b=basisList().find(x=>x.id===id); write('app/basis',{low:{[id]:on}}, false, on&&b?{msg:lowMsg(id, b.n)}:null); return; }
   if(t.dataset.har){ const p=t.dataset.har.split('|'); const w=+p[0], id=p[1], dl=+p[2], need=+p[3]; const H=weekDoc(w).har||{}; const low=!!S.basis.low[id];
     const cur = low ? 0 : (H[id]==null ? need : H[id]); const nv = Math.max(0, cur+dl);
     if(low && nv>0) write('app/basis',{low:{[id]:false}});
