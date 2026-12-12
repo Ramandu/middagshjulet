@@ -4,7 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-- **Faktiske mengder i innebygde retter med lenke:** rømme, crème fraîche, kremfløte, revet ost, fetaost, bacon, tzatziki og grønne erter står nå med mengden fra oppskriften (regnet om til 5 porsjoner) i 16 retter, i stedet for en hel pakke. Standard pakkestørrelser for rømme, crème fraîche og kremfløte (3 dl), revet ost (200 g), fetaost (200 g) og bacon (140 g), som husstanden kan endre eller fjerne.
+- **Faktiske mengder i innebygde retter med lenke:** rømme, crème fraîche, kremfløte, revet ost, fetaost, bacon, tzatziki og grønne erter står nå med mengden fra oppskriften (regnet om til 5 porsjoner) i 16 retter, i stedet for en hel pakke. Kremet finnbiff har rømme og fløte i dl i stedet for beger. Standard pakkestørrelser for rømme, crème fraîche og kremfløte (3 dl), revet ost (300 g, som posen på Coop Extra) og fetaost (200 g), som husstanden kan endre eller fjerne. Bacon har ingen standard, fordi skalk og avskjær kommer i ulike mengder.
 
 ## Vurderes for neste versjon
 
@@ -31,7 +31,6 @@ Vise dagens oppgaver fra husarbeid i Light Phone-verktøyet. Det krever endringe
 Meieri og bacon i rettene med lenke er gjort (se «Neste versjon»). Dette gjenstår:
 
 - **Vegetarentusiast** (`enchiladas`, `linsegryte`, `gnocchi`, `linsepannekaker`) avviser automatiske henvendelser, så de må leses fra skjermbilde eller innlimt ingrediensliste. Det samme gjelder `tagine` fra Aichas mat, som svarte «for mange forespørsler» 2026-12-12 (prøv igjen).
-- **Kremet finnbiff:** oppskriften bruker 4 ss crème fraîche, men retten har 1 beger rømme og 1 beger fløte. Eieren må velge.
 - **Urter i potte og bunt** står fortsatt som hele potter. Det kan vurderes om de skal kunne deles mellom retter.
 - Retter uten lenke med pakninger, f.eks. revet ost i `kyllingform`. De trenger skjermbilde eller innlimt ingrediensliste, eller mengdene fra fremgangsmåten.
 - Andre småpakninger der dobling gir for mye, f.eks. peanøtter, bønnespirer og tofu i pad thai.
