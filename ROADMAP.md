@@ -4,7 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-- **Faktiske mengder i innebygde retter med lenke:** rømme, crème fraîche, kremfløte, revet ost, fetaost, bacon, tzatziki og grønne erter står nå med mengden fra oppskriften (regnet om til 5 porsjoner) i 16 retter, i stedet for en hel pakke. Kremet finnbiff har rømme og fløte i dl i stedet for beger. Standard pakkestørrelser for rømme, crème fraîche og kremfløte (3 dl), revet ost (300 g, som posen på Coop Extra) og fetaost (200 g), som husstanden kan endre eller fjerne. Bacon har ingen standard, fordi skalk og avskjær kommer i ulike mengder.
+- **Faktiske mengder i innebygde retter med lenke:** rømme, crème fraîche, kremfløte, revet ost, fetaost, bacon, tzatziki og grønne erter står nå med mengden fra oppskriften (regnet om til 5 porsjoner) i 16 retter, i stedet for en hel pakke. Kremet finnbiff har rømme og fløte i dl i stedet for beger. Standard pakkestørrelser for rømme, crème fraîche og kremfløte (3 dl), revet ost (300 g, som posen på Coop Extra) og fetaost (200 g), som husstanden kan endre eller fjerne. Bacon har ingen standard, fordi skalk og avskjær kommer i ulike mengder. Bacon som tilbehør til pannekaker og plukkfisk står som 350 g.
 
 ## Vurderes for neste versjon
 
