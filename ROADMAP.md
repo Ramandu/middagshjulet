@@ -4,9 +4,7 @@ Ideer og planer for nettsiden og Light Phone-verktøyet. Endringer samles i `nes
 
 ## Neste versjon
 
-- **Faktiske mengder i innebygde retter med lenke:** rømme, crème fraîche, kremfløte, revet ost, fetaost, bacon, tzatziki og grønne erter står nå med mengden fra oppskriften (regnet om til 5 porsjoner) i 19 retter, i stedet for en hel pakke. Kremet finnbiff har rømme og fløte i dl i stedet for beger. Standard pakkestørrelser for rømme, crème fraîche og kremfløte (3 dl), revet ost (300 g, som posen på Coop Extra) og fetaost (200 g), som husstanden kan endre eller fjerne. Bacon har ingen standard, fordi skalk og avskjær kommer i ulike mengder. Bacon som tilbehør til pannekaker og plukkfisk står som 350 g.
-
-- **Ferieuke:** en bryter øverst i hver uke (ukedokumentets `ferie`). Den uka skjules de faste notatene, travle dager kan få alle retter i «Bytt», det lages ikke dobbel porsjon, og restedagen får en vanlig middag (en rett som ikke står i uka, helst en som tar litt tid). Nullstilles når uka kommer igjen.
+Ingenting ennå.
 
 ## Vurderes for neste versjon
 
@@ -30,7 +28,7 @@ Utvide fanen «Rettene» med en sammenfoldet seksjon, «Fra andre husstander», 
 Vise dagens oppgaver fra husarbeid i Light Phone-verktøyet. Det krever endringer både i `lp3`-dokumentet og i `tool/`.
 
 ### Faktiske mengder i de innebygde rettene
-Meieri og bacon i rettene med lenke er gjort (se «Neste versjon»). Dette gjenstår:
+Meieri og bacon i rettene med lenke er gjort (sluppet 2026-12-19). Dette gjenstår:
 
 - **Vegetarentusiast** (`enchiladas`, `linsegryte`, `gnocchi`, `linsepannekaker`) avviser automatiske henvendelser, så de må leses fra skjermbilde eller innlimt ingrediensliste. Det samme gjelder `tagine` fra Aichas mat, som svarte «for mange forespørsler» 2026-12-12 (prøv igjen).
 - **Urter i potte og bunt** står fortsatt som hele potter. Det kan vurderes om de skal kunne deles mellom retter.
@@ -50,6 +48,7 @@ En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner t
 
 ## Sluppet
 
+- **2026-12-19:** julemat (ribbe med medisterkaker, surkål og rødkål, pinnekjøtt med kålrotstappe, lutefisk med bacon og ertestuing) som ikke kommer i den faste planen, og risgrøt, faktiske mengder for meieri og bacon i 19 retter med lenke, standard pakkestørrelser og ferieuke (#41, #42).
 - **2026-12-12:** antall i skapet med − og + under «Sjekk i skapet», og chili con carne etter Menys oppskrift (#37), og det som mangler i skapet kommer med når man handler til bestemte dager, med melding om hvilken liste varen havnet på (#38).
 - **2026-12-06:** dagene i «Flytt» i datorekkefølge (#30), ny pakkestørrelse under Skapet og «Endre varer» på handlelista (#31), hjelp med «?» øverst (#32), medlemskort steg for steg (#33), og flere temadager med flere typer og fast rett (#34).
 - **2026-12-05:** ny rett, hummus med krydret kjøttdeig, med tahini og granateplemolasse i standardskapet (#27), og «Flytt» til en dag i uka før med dobbel porsjon (#28).

@@ -35,6 +35,10 @@ Ingen nå.
 
 | Sluppet | Rett i appen | Kilde | Merknad |
 |---|---|---|---|
+| 2026-12-19 | Ribbe med medisterkaker, surkål og rødkål, `ribbe` | https://www.matprat.no/oppskrifter/tradisjon/ribbe/ | Julemat (tagg `jul`). Surkål, rødkål, medisterkaker og saus til ribbe fra Matprats egne oppskrifter. Alt regnet om til 5. Poteter er lagt til. |
+| 2026-12-19 | Pinnekjøtt med kålrotstappe, `pinnekjott` | https://www.matprat.no/oppskrifter/tradisjon/pinnekjott-med-rotmos/ | Julemat. Oppskriften er for 5. Saus til pinnekjøtt fra Matprat, regnet om fra 4. |
+| 2026-12-19 | Lutefisk med bacon, ertestuing og poteter, `lutefisk` | https://www.matprat.no/oppskrifter/tradisjon/lutefisk1/ | Julemat. Regnet om fra 4 til 5. Ertestuing fra Matprat. |
+| 2026-12-19 | Risgrøt, `risgrot` | https://www.matprat.no/oppskrifter/familien/risgrot/ | Regnet om fra 4 til 5. Ikke julemat, kan komme i planen. |
 | 2026-12-12 | Chili con carne med ris, `chili` (byttet oppskrift) | https://meny.no/oppskrifter/gryte/hjemmelaget-chili-con-carne | Erstatter Matprats oppskrift. Regnet om fra 4 til 5 porsjoner. Tørket chipotle kjøpes, resten av krydderne og kidneybønner ligger i standardskapet. |
 | 2026-12-05 | Hummus med krydret kjøttdeig og aubergine, `hummus` | https://www.godt.no/oppskrifter/smaarett/7749/hummus-med-krydret-kjoettdeig | Regnet om fra 4 til 5 porsjoner. Mengde chili og brød står ikke i oppskriften. Tahini og granateplemolasse ligger i standardskapet (kjøpes på glass og varer lenge). |
 | 2026-11-24 | Larb (laotisk kjøttsalat med svin), `larb` | https://detgladekjokken.no/oppskrift/thai-larb/ | Regnet om fra 4 til 5 porsjoner. Ingrediensene er hentet fra et skjermbilde av oppskriften. |

@@ -100,7 +100,7 @@ details.help .newsitem:last-child{padding-bottom:14px}
 .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px;color:var(--muted)}
 .chip{display:inline-flex;align-items:center;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;letter-spacing:.01em}
 .c-veg{color:var(--veg);background:var(--veg-bg)} .c-fisk{color:var(--fisk);background:var(--fisk-bg)} .c-ny{color:var(--ny);background:var(--ny-bg)}
-.c-helg{color:var(--helg);background:var(--helg-bg)} .c-tex{color:var(--tex);background:var(--tex-bg)} .c-rest{color:var(--rest);background:var(--rest-bg)}
+.c-helg{color:var(--helg);background:var(--helg-bg)} .c-tex{color:var(--tex);background:var(--tex-bg)} .c-rest{color:var(--rest);background:var(--rest-bg)} .c-jul{color:var(--tex);background:var(--tex-bg)}
 .c-bytta{color:var(--accent);background:var(--accent-soft)}
 .btn{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700}
 .btn:hover{border-color:var(--accent)}
@@ -348,7 +348,7 @@ const SECORDER0 = ['g','b','k','f','m','t','z','a'];
 function secOrder(){ const add=(S.basis.secAdd)||{}; const off=S.basis.secOff||{}; const all=SECORDER0.filter(k=>!off[k]||k==='a').concat(Object.keys(add).filter(k=>add[k])); const st=(S.basis.secOrder||[]).filter(k=>all.indexOf(k)>=0); all.forEach(k=>{ if(st.indexOf(k)<0) st.push(k); }); return st; }
 function secName(k){ const add=S.basis.secAdd||{}; const rn=S.basis.secRename||{}; return (add[k]&&add[k].n) || rn[k] || SEC[k] || 'Annet'; }
 function resolveSec(k){ return secOrder().indexOf(k)>=0 ? k : 'a'; }
-const TAGS = {veg:'Vegetar',fisk:'Fisk',ny:'Ny',helg:'Helg',tex:'Tex-mex',rest:'Rester'};
+const TAGS = {veg:'Vegetar',fisk:'Fisk',ny:'Ny',helg:'Helg',tex:'Tex-mex',rest:'Rester',jul:'Jul'};
 const PLURAL = {boks:'bokser',pose:'poser',bunt:'bunter',bit:'biter',flaske:'flasker',potte:'potter',kartong:'kartonger'};
 
 // i: [navn, mengde, enhet, avdeling, fersk (kjøpes på mandag hvis retten er tir/ons)]
@@ -406,6 +406,10 @@ const D = {
  farikal:{n:'Fårikål',tags:['helg','ny'],t:'2 t 30 min, mest passivt',url:'https://www.matprat.no/oppskrifter/tradisjon/farikal/',note:'Sesongrett i september og oktober.',i:[['Fårikålkjøtt',1500,'g','k',1],['Hodekål',1,'stk','g'],['Poteter',1500,'g','g'],['Hel pepper',1,'pose','t']]},
  pannekaker:{n:'Pannekaker med bacon og blåbærsyltetøy',tags:['ny'],t:'40 min',url:'https://www.matprat.no/oppskrifter/familien/pannekaker/',note:'Røren må hvile i 30 min. Mel, egg og melk fra skapet.',i:[['Bacon',350,'g','k'],['Blåbærsyltetøy',1,'glass','t']]},
  hummus:{n:'Hummus med krydret kjøttdeig og aubergine',c:'Midtøsten',tags:['ny'],t:'45 min',url:'https://www.godt.no/oppskrifter/smaarett/7749/hummus-med-krydret-kjoettdeig',rating:'Godt.no · 3,9 av 5',note:'Godt.no-oppskriften er for 4. Kjøttdeigen stekes med aubergine og krydder og legges over hummusen. Server med chili, koriander (eller persille) og sprø chips av tortillalefser eller arabisk brød, stekt ca. 5 min på 200 °C.',i:[['Kjøttdeig',500,'g','k',1],['Aubergine',1,'stk','g'],['Sitron',1,'stk','g'],['Pinjekjerner',40,'g','t'],['Rød chili',null,'','g'],['Koriander, fersk',1,'potte','g',1],['Tortillalefser eller arabisk brød',null,'','b']],k:[['Kikerter',2.5,'boks'],['Tahini',5,'ss'],['Granateplemolasse',1.25,'ss'],['Hvitløk',7,'fedd'],['Løk',1,'stk'],['Spisskummen',2.5,'ts'],['Paprikapulver',1.25,'ts'],['Ingefær, malt',1.25,'ts'],['Chiliflak',0.75,'ts'],['Olivenolje',null,''],['Salt',null,''],['Pepper',null,'']]},
+ ribbe:{n:'Ribbe med medisterkaker, surkål og rødkål',tags:['jul','helg','ny'],t:'Over 2 t',url:'https://www.matprat.no/oppskrifter/tradisjon/ribbe/',rating:'Matprat · 4,8 av 5',note:'Matprats ribbe er for 6. Surkål og rødkål (for 6), medisterkaker (for 8) og saus til ribbe (for 4) er Matprats egne oppskrifter. Alt er regnet om til 5. Poteter er lagt til. Surkålen og rødkålen kan lages dagen før.',i:[['Ribbe (tynnribbe eller familieribbe)',1700,'g','k'],['Medisterdeig',600,'g','k',1],['Hodekål',750,'g','g'],['Rødkål',750,'g','g'],['Epler',6,'stk','g'],['Poteter',1500,'g','g'],['Eplejuice',4.5,'dl','t'],['Solbærsirup',1,'dl','t'],['Svisker',1,'pk','t']],k:[['Salt',null,''],['Pepper',null,''],['Karve',1.5,'ts'],['Eddik',1,'dl'],['Sukker',6.5,'ss'],['Melk',3,'dl'],['Potetmel',3,'ss'],['Muskat',null,''],['Ingefær, malt',null,''],['Smør',null,''],['Hvetemel',2.5,'ss']]},
+ pinnekjott:{n:'Pinnekjøtt med kålrotstappe',tags:['jul','helg','ny'],t:'Over 2 t og et døgn i bløt',url:'https://www.matprat.no/oppskrifter/tradisjon/pinnekjott-med-rotmos/',rating:'Matprat · 4,8 av 5',note:'Matprats oppskrift er for 5. Pinnekjøttet skal ligge i kaldt vann i minst ett døgn før det dampes, se oppskriften. Saus til pinnekjøtt er Matprats egen oppskrift (for 4), regnet om til 5.',i:[['Pinnekjøtt',2000,'g','k'],['Vossakorv',500,'g','k'],['Kålrot',1250,'g','g'],['Gulrøtter',2,'stk','g'],['Poteter',150,'g','g'],['Kremfløte',1,'dl','m']],k:[['Smør',5.5,'ss'],['Hvetemel',4,'ss'],['Melk',2.5,'dl'],['Salt',2,'ts'],['Pepper',null,'']]},
+ lutefisk:{n:'Lutefisk med bacon, ertestuing og poteter',tags:['jul','fisk','helg','ny'],t:'1 t, og ertene i bløt kvelden før',url:'https://www.matprat.no/oppskrifter/tradisjon/lutefisk1/',rating:'Matprat · 4,8 av 5',note:'Matprats oppskrift er for 4, regnet om til 5. Ertestuingen er Matprats egen oppskrift (for 4). De tørkede ertene skal ligge i bløt natten før. Ferdig ertestuing går også.',i:[['Lutefisk',2500,'g','f',1],['Poteter',1000,'g','g'],['Bacon',500,'g','k'],['Grønne erter, tørkede',5,'dl','t']],k:[['Smør',125,'g'],['Salt',null,''],['Sukker',1,'ts'],['Eddik',1,'ts']]},
+ risgrot:{n:'Risgrøt',tags:['veg','ny'],t:'1 t 20 min',url:'https://www.matprat.no/oppskrifter/familien/risgrot/',rating:'Matprat · 4,7 av 5',note:'Matprats oppskrift er for 4, regnet om til 5. Server med smør, sukker og kanel. Det som blir til overs, kan bli riskrem (Matprat har oppskrift).',i:[['Grøtris',2.5,'dl','t']],k:[['Melk',12.5,'dl'],['Salt',0.5,'ts'],['Smør',null,''],['Sukker',null,''],['Kanel',null,'']]},
  rest:{n:'Restedag',tags:['rest'],t:'',note:'Rester fra dagen med dobbel porsjon, eller brødmat.',i:[]}
 };
 function baseAt(w,d){ const b=S.plan.base; return (b&&b[w]&&b[w][d])||'rest'; }
@@ -418,7 +422,7 @@ function ferieRest(w,d){ const f=weekDoc(w).ferie; return (f && f.rest && d===CF
 function ferieOn(){ return CFG.restDay>=0 || CFG.doubleDay>=0 || Object.keys(CFG.notes||{}).some(k=>CFG.notes[k]) || Object.keys(CFG.quick||{}).some(k=>CFG.quick[k]); }
 // Middag til restedagen i en ferieuke: en rett som ikke står i uka, helst en som tar litt tid.
 function feriePick(w){ const all=allDishes(); const inWeek={}; for(let d=0;d<7;d++) inWeek[dishAt(w,d)]=1;
-  let pool=(CFG.selected||Object.keys(all)).filter(id=>all[id] && id!=='rest' && !inWeek[id]); if(!pool.length) pool=Object.keys(all).filter(id=>id!=='rest' && !inWeek[id]);
+  const ok=id=>all[id] && id!=='rest' && !inWeek[id] && (all[id].tags||[]).indexOf('jul')<0; let pool=(CFG.selected||Object.keys(all)).filter(ok); if(!pool.length) pool=Object.keys(all).filter(ok);
   const slow=pool.filter(id=>(all[id].tags||[]).indexOf('helg')>=0 || minutes(all[id].t)>40); const c=slow.length?slow:pool; return c[Math.floor(Math.random()*c.length)]||null; }
 const SHORT_RE = /koriander|spinat|salat|basilikum|bønnespirer|vårløk|persille|ruccola/i;
 function minutes(t){ if(!t) return 0; const h=(t.match(/(\d+)\s*t\b/)||[])[1]; const m=(t.match(/(\d+)\s*min/)||[])[1]; return (h?+h*60:0)+(m?+m:0); }
@@ -1003,7 +1007,9 @@ function renderAdd(el){
 // ---------- Nytt i Middagshjulet ----------
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
-  {id:'2026-12-13', title:'Neste versjon', items:[
+  {id:'2026-12-19', title:'19. desember', items:[
+    ['Julemat', 'Ribbe med medisterkaker, surkål og rødkål, pinnekjøtt med kålrotstappe, og lutefisk med bacon og ertestuing, etter Matprats oppskrifter. Julematen står ikke i den faste planen. Trykk «Bytt» på dagen og velg «Jul».'],
+    ['Risgrøt', 'Risgrøt er ny i rettene. Det som blir til overs, kan bli riskrem.'],
     ['Riktigere mengder i rettene', 'Mange av de innebygde rettene sier nå hvor mye rømme, fløte, ost, feta og bacon oppskriften faktisk bruker, i stedet for en hel pakke. Har dere flere slike retter i samme uke eller dobbel porsjon, legges det sammen og rundes opp til hele pakker, så dere ikke får tre beger rømme når ett holder.'],
     ['Ferieuke', 'I jula, påsken og sommerferien kan dere trykke «Ferieuke» øverst i uka. Da forsvinner de faste notatene på dagene, travle dager kan få alle retter, det lages ikke dobbel porsjon, og restedagen får en vanlig middag. Neste gang uka kommer, er den som vanlig igjen.'],
     ['Vanlige pakkestørrelser er lagt inn', 'Under Skapet → Pakkestørrelser står det nå vanlige størrelser for rømme, crème fraîche, kremfløte, revet ost og fetaost. Kjøper dere andre størrelser, trykk på varen og endre den.'],
@@ -1269,6 +1275,7 @@ function renderSheetBody(el){
   const [w,d] = UI.sheet.split('-').map(Number);
   const all = allDishes(); const cur = dishAt(w,d);
   const F = {alle:'Alle',rask:'Maks 25 min',verden:'Verdens kjøkken',veg:'Vegetar',fisk:'Fisk',helg:'Helg',tex:'Tex-mex',bank:'I banken'};
+  if(today.getMonth()>=10 || UI.filter==='jul') F.jul='Jul'; // julemat i november og desember
   const ids = Object.keys(all).filter(id=>{
     const t = all[id].tags||[];
     if(UI.filter==='alle') return true;
@@ -1314,7 +1321,8 @@ function render(){
 // ---------- Planlegger ----------
 function generatePlan(cfg){
   const all = allDishes(); const has=(id,t)=>((all[id]&&all[id].tags)||[]).indexOf(t)>=0;
-  let pool = (cfg.selected||Object.keys(all)).filter(id=>all[id] && id!=='rest');
+  // Julemat (tagg «jul») står ikke i den faste planen, med mindre husstanden har valgt den selv. Den settes inn med «Bytt».
+  let pool = (cfg.selected||Object.keys(all).filter(id=>!has(id,'jul'))).filter(id=>all[id] && id!=='rest');
   if(pool.length<3) pool = Object.keys(all).filter(id=>id!=='rest');
   const used={}; pool.forEach(id=>used[id]=0);
   const dowOf = d => (cfg.shopDow+d)%7; const wknd = d => { const x=dowOf(d); return x===0||x===6; };
@@ -1354,7 +1362,7 @@ function generatePlan(cfg){
 }
 
 // ---------- Veiviser ----------
-function wizDraft(){ if(!UI.wd){ UI.wd = clone(Object.assign({}, CFG0, S.setup||{})); if(!UI.wd.selected){ UI.wd.selected = Object.keys(allDishes()).filter(id=>id!=='rest'); } UI.ws = 0; } return UI.wd; }
+function wizDraft(){ if(!UI.wd){ UI.wd = clone(Object.assign({}, CFG0, S.setup||{})); if(!UI.wd.selected){ const A=allDishes(); UI.wd.selected = Object.keys(A).filter(id=>id!=='rest' && (A[id].tags||[]).indexOf('jul')<0); } UI.ws = 0; } return UI.wd; }
 // Temadager: themes = {dag: tagg}. Eldre oppsett har én temadag i themeDay/themeTag.
 const THEME_TAGS = [['tex','Tex-mex'],['fisk','Fisk'],['veg','Vegetar'],['verden','Verdens kjøkken'],['norsk','Norsk'],['helg','Helgemat'],['ny','Noe nytt']];
 // Gruppen en rett hører til, som i listene i veiviseren.
@@ -1363,8 +1371,8 @@ function themeMatch(d, tag){ if(!d) return false; if(tag==='verden'||tag==='nors
 function themesOf(cfg){ if(cfg.themes && typeof cfg.themes==='object'){ const o={}; for(const k in cfg.themes){ if(cfg.themes[k] && +k!==cfg.restDay) o[+k]=cfg.themes[k]; } return o; } return cfg.themeDay>=0 && cfg.themeDay!==cfg.restDay ? {[cfg.themeDay]:cfg.themeTag||'tex'} : {}; }
 function themeName(t){ if(String(t).indexOf('dish:')===0){ const d=allDishes()[t.slice(5)]; return d ? d.n : 'fast rett'; } const x=THEME_TAGS.find(y=>y[0]===t); return x ? x[1].toLowerCase() : t; }
 function rel(dw, d){ return {s:DOW_S[(dw+d)%7], l:DOW_L[(dw+d)%7]}; }
-function dishGroups(){ const all=allDishes(); const G=[['norsk','Norske hverdagsretter'],['fisk','Fisk'],['veg','Vegetar'],['tex','Tex-mex'],['verden','Verdens kjøkken']]; const out={}; G.forEach(g=>out[g[0]]=[]);
-  Object.keys(all).forEach(id=>{ if(id==='rest') return; const d=all[id]; const t=d.tags||[]; const g = t.indexOf('tex')>=0?'tex': t.indexOf('veg')>=0?'veg': t.indexOf('fisk')>=0?'fisk': (d.c && d.c!=='Norsk')?'verden':'norsk'; out[g].push(id); });
+function dishGroups(){ const all=allDishes(); const G=[['norsk','Norske hverdagsretter'],['fisk','Fisk'],['veg','Vegetar'],['tex','Tex-mex'],['verden','Verdens kjøkken'],['jul','Julemat']]; const out={}; G.forEach(g=>out[g[0]]=[]);
+  Object.keys(all).forEach(id=>{ if(id==='rest') return; const d=all[id]; const t=d.tags||[]; const g = t.indexOf('jul')>=0?'jul': t.indexOf('tex')>=0?'tex': t.indexOf('veg')>=0?'veg': t.indexOf('fisk')>=0?'fisk': (d.c && d.c!=='Norsk')?'verden':'norsk'; out[g].push(id); });
   return G.map(g=>({k:g[0], n:g[1], ids:out[g[0]].sort((a,b)=>all[a].n.localeCompare(all[b].n,'nb'))})); }
 function stepper(key,val,min,max){ return '<div class="stepper"><button class="btn small" data-wzstep="'+key+'|-1" aria-label="Færre"'+(val<=min?' disabled':'')+'>−</button><b>'+val+'</b><button class="btn small" data-wzstep="'+key+'|1" aria-label="Flere"'+(val>=max?' disabled':'')+'>+</button></div>'; }
 function chipBtn(attr, val, label, on, sub){ return '<button class="dchip" '+attr+'="'+val+'" aria-pressed="'+!!on+'">'+label+(sub?'<small>'+sub+'</small>':'')+'</button>'; }
