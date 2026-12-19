@@ -528,6 +528,20 @@ function applyConfig(){
 }
 applyConfig();
 UI.tab = 'w' + (curW<0 ? 0 : curW);
+// Visningen (fane, «Handle til»-dager, storhandel/påfyll og hvor langt ned dere var) huskes på enheten, så den er
+// der fortsatt når telefonen har lastet siden på nytt, f.eks. etter at skjermen var låst. Glemmes etter 12 timer
+// og når uka er over (dagene hører til én bestemt uke).
+const VIEW_KEY = 'mh-view-'+(HID||'lokal'), VIEW_MS = 12*36e5;
+function tabAbs(tab){ return /^w[0-3]$/.test(tab||'') ? absFor(+tab.slice(1)) : -1; }
+function saveView(){ try{ localStorage.setItem(VIEW_KEY, JSON.stringify({t:Date.now(), tab:UI.tab, abs:tabAbs(UI.tab), days:UI.days, extras:UI.dayExtras, seg:UI.seg, y:Math.round(window.scrollY)})); }catch(e){} }
+let viewY = 0;
+try{ const v = JSON.parse(localStorage.getItem(VIEW_KEY)||'null');
+  if(v && Date.now()-v.t < VIEW_MS && /^(w[0-3]|retter|skapet|hus|oppsett)$/.test(v.tab||'') && tabAbs(v.tab)===v.abs){
+    UI.tab = v.tab; if(v.seg==='stor'||v.seg==='paafyll') UI.seg = v.seg;
+    if(v.abs>=0 && v.days && typeof v.days==='object'){ for(const k in v.days) if(v.days[k] && /^[0-6]$/.test(k)) UI.days[k]=true; UI.dayExtras = !!v.extras; }
+    viewY = +v.y||0; } }catch(e){}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') saveView(); });
+window.addEventListener('pagehide', saveView);
 
 
 // ---------- Helpers ----------
@@ -1007,6 +1021,9 @@ function renderAdd(el){
 // ---------- Nytt i Middagshjulet ----------
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
+  {id:'2026-12-19b', title:'19. desember (del 2)', items:[
+    ['Dagene dere handler til, blir husket', 'Har dere valgt bare noen dager under «Handle til», er de fortsatt valgt når telefonen har låst seg og siden lastes på nytt. Appen husker også hvilken uke dere så på og hvor langt ned på lista dere var. Valget glemmes når uka er over.'],
+  ]},
   {id:'2026-12-19', title:'19. desember', items:[
     ['Julemat', 'Ribbe med medisterkaker, surkål og rødkål, pinnekjøtt med kålrotstappe, og lutefisk med bacon og ertestuing, etter Matprats oppskrifter. Julematen står ikke i den faste planen. Trykk «Bytt» på dagen og velg «Jul».'],
     ['Risgrøt', 'Risgrøt er ny i rettene. Det som blir til overs, kan bli riskrem.'],
@@ -1958,8 +1975,8 @@ document.addEventListener('click', e=>{
     return; }
   if(t.dataset.packdel){ const n=t.dataset.packdel; UI.pack=null; const key=n.toLowerCase(); write('app/basis',{pack:{[key]:PACK_DEF[key]?false:null}}); return; }
   if(t.dataset.recipe){ const r=t.dataset.recipe.split('|'); UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.recipe=r[0]+'|'+(+r[1]||CFG.servings); render(); return; }
-  if(t.dataset.tab){ UI.tab=t.dataset.tab; render(); window.scrollTo({top:0}); return; }
-  if(t.dataset.seg){ UI.seg=t.dataset.seg; render(); return; }
+  if(t.dataset.tab){ UI.tab=t.dataset.tab; render(); window.scrollTo({top:0}); saveView(); return; }
+  if(t.dataset.seg){ UI.seg=t.dataset.seg; render(); saveView(); return; }
   if(t.dataset.swap){ UI.pickFast=false; UI.sheet=t.dataset.swap; UI.filter= isQuickDay(+t.dataset.swap.split('-')[1]) && !isFerie(+t.dataset.swap.split('-')[0]) ? 'rask' : 'alle'; render(); return; }
   if(t.hasAttribute('data-close')){ UI.sheet=null; UI.edit=null; UI.add=null; UI.news=null; UI.husEdit=null; UI.kort=null; UI.kortEdit=null; UI.kortF=null; UI.recipe=null; UI.pack=null; UI.move=null; UI.frys=null; UI.frysPick=null; UI.forslag=null; UI.feedback=null; UI.help=null; render(); return; }
   if(t.dataset.addopen){ UI.add=t.dataset.addopen; UI.addSec=''; UI.sheet=null; UI.edit=null; render(); const i=document.getElementById('add-n'); if(i) i.focus({preventScroll:true}); return; }
@@ -2008,8 +2025,8 @@ document.addEventListener('click', e=>{
     const ks=Object.keys(TH).map(Number).sort((a,b)=>a-b); W.themeDay=ks[0]; W.themeTag=TH[ks[0]]; render(); return; }
   if(t.dataset.wzgroup){ const W=wizDraft(); const g=dishGroups().find(x=>x.k===t.dataset.wzgroup); const sel=new Set(W.selected||[]); const allOn=g.ids.every(id=>sel.has(id)); g.ids.forEach(id=>{ if(allOn) sel.delete(id); else sel.add(id); }); W.selected=Array.from(sel); render(); return; }
   if(t.dataset.undo){ document.getElementById('toast').hidden=true; undo(t.dataset.undo); return; }
-  if(t.dataset.day!=null){ if(t.dataset.day==='all') UI.days={}; else { const d=+t.dataset.day; UI.days[d]=!UI.days[d]; } render(); return; }
-  if(t.hasAttribute('data-dayextras')){ UI.dayExtras=!UI.dayExtras; render(); return; }
+  if(t.dataset.day!=null){ if(t.dataset.day==='all') UI.days={}; else { const d=+t.dataset.day; UI.days[d]=!UI.days[d]; } render(); saveView(); return; }
+  if(t.hasAttribute('data-dayextras')){ UI.dayExtras=!UI.dayExtras; render(); saveView(); return; }
   if(t.hasAttribute('data-arrange')){ UI.arrange=!UI.arrange; render(); return; }
   if(t.dataset.secmove){ const [k,dir]=t.dataset.secmove.split('|'); const o=secOrder(); const i=o.indexOf(k); const j=i+(+dir); if(j<0||j>=o.length) return; o[i]=o[j]; o[j]=k; write('app/basis',{secOrder:o}); return; }
   if(t.dataset.secdel){ const k=t.dataset.secdel; if(k==='a') return; const custom=!!(S.basis.secAdd||{})[k]; const ov=S.basis.itemSec||{}; const fix={}; Object.keys(ov).forEach(n=>{ if(ov[n]===k) fix[n]=null; }); const fa={}, fs={}; fasteList().forEach(x=>{ if(x.s===k){ if(x.custom) fa[x.id]={s:'a'}; else fs[x.id]=null; } }); const patch={secOrder:secOrder().filter(x=>x!==k), itemSec:fix, fasteAdd:fa, fasteSec:fs}; if(custom) patch.secAdd={[k]:null}; else patch.secOff={[k]:true}; const nm=secName(k); write('app/basis',patch); toast(nm+' er slettet. Varene havner under '+secName('a')+'.'); return; }
@@ -2192,6 +2209,7 @@ function connect(adapter){
 window.mhConnect = connect;
 window.mhFail = msg => { UI.connErr = msg; foot.textContent = msg; render(); };
 render();
+if(viewY>0) requestAnimationFrame(()=>window.scrollTo(0, viewY));
 if(HID && HAS_BACKEND){ if(window.mhStart) window.mhStart(HID); else window.addEventListener('mh-module-ready', ()=>window.mhStart && window.mhStart(HID), {once:true}); }
 })();
 </script>
