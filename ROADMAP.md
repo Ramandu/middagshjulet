@@ -48,6 +48,7 @@ En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner t
 
 ## Sluppet
 
+- **2026-12-19 (hastefeil):** dagene under «Handle til», fanen og hvor langt ned dere var, huskes når telefonen laster siden på nytt, f.eks. etter skjermlås (#44).
 - **2026-12-19:** julemat (ribbe med medisterkaker, surkål og rødkål, pinnekjøtt med kålrotstappe, lutefisk med bacon og ertestuing) som ikke kommer i den faste planen, og risgrøt, faktiske mengder for meieri og bacon i 19 retter med lenke, standard pakkestørrelser og ferieuke (#41, #42).
 - **2026-12-12:** antall i skapet med − og + under «Sjekk i skapet», og chili con carne etter Menys oppskrift (#37), og det som mangler i skapet kommer med når man handler til bestemte dager, med melding om hvilken liste varen havnet på (#38).
 - **2026-12-06:** dagene i «Flytt» i datorekkefølge (#30), ny pakkestørrelse under Skapet og «Endre varer» på handlelista (#31), hjelp med «?» øverst (#32), medlemskort steg for steg (#33), og flere temadager med flere typer og fast rett (#34).
