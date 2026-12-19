@@ -28,11 +28,12 @@ Utvide fanen «Rettene» med en sammenfoldet seksjon, «Fra andre husstander», 
 Vise dagens oppgaver fra husarbeid i Light Phone-verktøyet. Det krever endringer både i `lp3`-dokumentet og i `tool/`.
 
 ### Faktiske mengder i de innebygde rettene
-Retter uten lenke er gjort (se «Neste versjon»). Det som gjenstår, er rettene som allerede hadde lenke.
-Rundt 100 varer i de innebygde rettene står i pakninger (pose, pakke, potte, beger, glass, bunt). Der oppskriften bruker mindre enn en pakning, skal de få den faktiske mengden, slik at dobling og flere retter gir riktige mengder. Begynn med det som oftest gir rare mengder: spinat, urter i potte, revet ost, rømme og crème fraîche. Butter chicken er rettet (spinat 65 g for 4).
+Meieri og bacon i rettene med lenke er gjort (sluppet 2026-12-19). Dette gjenstår:
 
-- 32 av 52 innebygde retter har lenke til oppskriften. For å lese dem må skymiljøet ha tilgang til disse nettstedene: `www.matprat.no` (21 retter), `vegetarentusiast.no`, `www.tine.no`, `www.saritas.no`, `www.etkjokken.com`, `gladkokken.no`, `detgladekjokken.no` og `aichasmat.no`. Eieren må godkjenne det fra en PC (det gikk ikke fra telefonen 2026-11-14). Spør igjen når eieren sitter ved PC.
-- De 20 rettene uten lenke trenger skjermbilde eller innlimt ingrediensliste.
+- **Vegetarentusiast** (`enchiladas`, `linsegryte`, `gnocchi`, `linsepannekaker`) avviser automatiske henvendelser, så de må leses fra skjermbilde eller innlimt ingrediensliste. Det samme gjelder `tagine` fra Aichas mat, som svarte «for mange forespørsler» 2026-12-12 (prøv igjen).
+- **Urter i potte og bunt** står fortsatt som hele potter. Det kan vurderes om de skal kunne deles mellom retter.
+- Retter uten lenke med pakninger, f.eks. revet ost i `kyllingform`. De trenger skjermbilde eller innlimt ingrediensliste, eller mengdene fra fremgangsmåten.
+- Andre småpakninger der dobling gir for mye, f.eks. peanøtter, bønnespirer og tofu i pad thai.
 
 ### Skanner for medlemskort
 En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner trodde de skulle skanne i appen eller bare skrive medlemsnummeret.
@@ -47,6 +48,7 @@ En «Skann kortet»-knapp, så man slipper å bruke en annen app. Testpersoner t
 
 ## Sluppet
 
+- **2026-12-19:** julemat (ribbe med medisterkaker, surkål og rødkål, pinnekjøtt med kålrotstappe, lutefisk med bacon og ertestuing) som ikke kommer i den faste planen, og risgrøt, faktiske mengder for meieri og bacon i 19 retter med lenke, standard pakkestørrelser og ferieuke (#41, #42).
 - **2026-12-12:** antall i skapet med − og + under «Sjekk i skapet», og chili con carne etter Menys oppskrift (#37), og det som mangler i skapet kommer med når man handler til bestemte dager, med melding om hvilken liste varen havnet på (#38).
 - **2026-12-06:** dagene i «Flytt» i datorekkefølge (#30), ny pakkestørrelse under Skapet og «Endre varer» på handlelista (#31), hjelp med «?» øverst (#32), medlemskort steg for steg (#33), og flere temadager med flere typer og fast rett (#34).
 - **2026-12-05:** ny rett, hummus med krydret kjøttdeig, med tahini og granateplemolasse i standardskapet (#27), og «Flytt» til en dag i uka før med dobbel porsjon (#28).
