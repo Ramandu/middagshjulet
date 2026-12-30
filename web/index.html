@@ -358,7 +358,7 @@ const D = {
  quesadillas:{n:'Quesadillas',tags:['tex'],t:'15 min',url:'https://www.tine.no/oppskrifter/middag-og-hovedretter/kylling-og-fjarkre/quesadilla-med-kylling',rating:'Tine · 4 av 5',note:'Tines oppskrift er for 4. Kyllingen kan byttes med bønner eller rester.',i:[['Kyllingfilet',375,'g','k',1],['Tortillalefser, store',5,'stk','b'],['Revet ost',375,'g','m'],['Paprika',1,'stk','g'],['Vårløk',1,'bunt','g',1],['Rømme',2.5,'dl','m'],['Lime',1,'stk','g']],k:[['Tacokrydder',1,'pose'],['Mais',1,'boks'],['Smør',1,'ss']]},
  chili:{n:'Chili con carne med ris',tags:['tex'],t:'60 min',url:'https://meny.no/oppskrifter/gryte/hjemmelaget-chili-con-carne',rating:'Meny · 4,3 av 5',note:'Menys oppskrift er for 4, regnet om til 5. Krydderne røres til en pasta med litt vann før de stekes med grønnsakene. Gryta putrer en halvtime. Ta ut barnas porsjon før chilien. Ris og rømme er tilbehør.',i:[['Kjøttdeig',500,'g','k'],['Bacon',70,'g','k'],['Rød chili',1,'stk','g'],['Stangselleri',1,'stk','g'],['Paprika, rød',3,'stk','g'],['Chipotle, tørket',1,'stk','t'],['Koriander, fersk',1,'potte','g',1],['Rømme',3,'dl','m']],k:[['Løk',3,'stk'],['Hvitløk',3,'fedd'],['Hermetiske tomater',1,'boks'],['Kidneybønner',1,'boks'],['Tomatpuré',1,'ss'],['Buljong',2.5,'dl'],['Spisskummen',1,'ts'],['Koriander, malt',0.5,'ts'],['Oregano',0.5,'ts'],['Kanel',0.5,'ts'],['Olivenolje',null,''],['Salt',null,''],['Pepper',null,''],['Ris',500,'g']]},
  pizza:{n:'Pizza i langpanne',tags:['helg'],t:'1 t 20 min',url:'https://www.matprat.no/oppskrifter/kos/langpannepizza/',rating:'Matprat · 4,7 av 5',note:'Matprats langpannepizza med kjøttdeig, oppskriften er for 4. Deigen skal heve til dobbel størrelse. Skinke eller pepperoni passer også som fyll.',i:[['Gjær, fersk',1,'pk','m'],['Kjøttdeig',500,'g','k',1],['Revet ost',375,'g','m'],['Paprika, rød',1,'stk','g']],k:[['Hvetemel',9,'dl'],['Matolje',2.5,'ss'],['Salt',0.5,'ts'],['Smør',null,''],['Løk',1,'stk'],['Hvitløk',1,'fedd'],['Tomatpuré',2.5,'ss'],['Hermetiske tomater',1,'boks'],['Oregano',3,'ts'],['Sukker',2.5,'ts']]},
- korma:{n:'Saritas chicken korma med ris og naan',c:'Indisk',tags:[],t:'20 min',note:'Ferdig saus fra butikken. Ris fra skapet.',i:[['Kyllingfilet',800,'g','k',1],['Saritas korma-saus',1,'glass','t'],['Naanbrød',1,'pk','b']],k:[['Ris',500,'g']]},
+ korma:{n:'Saritas chicken korma med ris og naan',c:'Indisk',tags:[],t:'20 min',note:'Ferdig saus fra butikken. Ett glass er nok til rundt 4. Til 5 blir det 1 glass, fra 6 personer 2 glass. Ris fra skapet.',i:[['Kyllingfilet',800,'g','k',1],['Saritas korma-saus',1.25,'glass','t'],['Naanbrød',1,'pk','b']],k:[['Ris',500,'g']]},
  fiskekaker:{n:'Fiskekaker og makaronistuing',tags:['fisk'],t:'25 min',url:'https://www.matprat.no/oppskrifter/familien/hverdagskaker/',rating:'Matprat · 4,8 av 5',note:'Makaronistuingen er fra Matprats «Hverdagskaker» (kjøttkaker med stuing), oppskriften er for 4. Her med fiskekaker, og gulrøtter som råkost.',i:[['Fiskekaker',800,'g','f',1],['Gulrøtter',5,'stk','g']],k:[['Makaroni',4.5,'dl'],['Smør',2.5,'ss'],['Hvetemel',4,'ss'],['Melk',6,'dl'],['Muskat',null,''],['Salt',null,''],['Pepper',null,'']]},
  linsegryte:{n:'Lynrask linsegryte',tags:['veg'],t:'15 min',url:'https://vegetarentusiast.no/linsegryte/',note:'Vegetarentusiasts oppskrift er for 3. Server med naan eller pita, rømme og chiliflak.',i:[['Løk',2,'stk','g'],['Spinat, fersk',1,'pose','g',1],['Rømme',1,'beger','m'],['Naanbrød',1,'pk','b']],k:[['Knuste tomater',2,'boks'],['Kokosmelk',2,'boks'],['Linser, hermetiske',3,'boks'],['Rød karripasta',null,''],['Buljong',1,'terning'],['Hvitløk',4,'fedd'],['Chiliflak',null,''],['Matolje',null,'']]},
  laks:{n:'Chili- og limeglasert laks med ris',tags:['fisk','ny'],t:'15 min',url:'https://www.tine.no/oppskrifter/middag-og-hovedretter/fisk-og-skalldyr/chili-og-limeglasert-laks-med-ris',rating:'Tine · 4,3 av 5',note:'Søt chili, soya og ris fra skapet.',i:[['Laksefilet uten skinn',650,'g','f',1],['Lime',1,'stk','g'],['Rød chili',1,'stk','g'],['Ingefær',1,'bit','g'],['Kinakål',1,'stk','g',1],['Sesamfrø',1,'pose','t']]},
@@ -545,8 +545,14 @@ window.addEventListener('pagehide', saveView);
 
 
 // ---------- Helpers ----------
-function scaleQ(q,u,f){ const x=q*f; if(u==='g') return x>=100 ? Math.round(x/50)*50 : Math.max(10, Math.round(x/10)*10); if(['dl','ss','ts','l'].indexOf(u)>=0) return Math.max(0.5, Math.round(x*2)/2); return Math.max(1, Math.round(x)); }
-function scaleDish(d, n){ n = n || CFG.servings || 4; const f=n/(d.p||5); if(Math.abs(f-1)<0.01) return d; const sc=r=>{ const x=r.slice(); if(r[1]!=null) x[1]=scaleQ(r[1],r[2],f); return x; }; return Object.assign({}, d, {i:(d.i||[]).map(sc), k:(d.k||[]).map(sc), p:n}); }
+// Hele enheter (glass, boks, pakke, stk …) rundes opp når behovet er mer enn en fjerdedel over et helt tall:
+// 1,25 glass blir 1, men 1,4 glass blir 2. Før ble det rundet til nærmeste, så 7 personer fikk 1 glass.
+function wholeQ(x){ return Math.max(1, Math.ceil(x - 0.25 - 1e-9)); }
+const EXACT_U = ['g','dl','ss','ts','l'];
+function scaleQ(q,u,f){ const x=q*f; if(u==='g') return x>=100 ? Math.round(x/50)*50 : Math.max(10, Math.round(x/10)*10); if(['dl','ss','ts','l'].indexOf(u)>=0) return Math.max(0.5, Math.round(x*2)/2); return wholeQ(x); }
+function scaleDish(d, n){ n = n || CFG.servings || 4; const f=n/(d.p||5);
+  if(Math.abs(f-1)<0.01){ const frac=r=>r[1]!=null && EXACT_U.indexOf(r[2])<0 && r[1]%1!==0; if(!(d.i||[]).some(frac) && !(d.k||[]).some(frac)) return d;
+    const wh=r=>{ if(!frac(r)) return r; const x=r.slice(); x[1]=wholeQ(r[1]); return x; }; return Object.assign({}, d, {i:(d.i||[]).map(wh), k:(d.k||[]).map(wh)}); } const sc=r=>{ const x=r.slice(); if(r[1]!=null) x[1]=scaleQ(r[1],r[2],f); return x; }; return Object.assign({}, d, {i:(d.i||[]).map(sc), k:(d.k||[]).map(sc), p:n}); }
 // En endret innebygd rett. Nye endringer («part») lagrer bare feltene som er endret, så retten ellers får med seg
 // forbedringer i appen. Eldre endringer lagret hele retten. Der ble skapvarene nullstilt, fordi de fra før lå blant varene.
 function applyEdit(base, e){
@@ -1021,6 +1027,10 @@ function renderAdd(el){
 // ---------- Nytt i Middagshjulet ----------
 // Øverst står det nyeste. Gi hver oppdatering en ny dato-ID (ÅÅÅÅ-MM-DD), så ser alle den én gang.
 const NEWS = [
+  {id:'2026-12-30', title:'30. desember', items:[
+    ['Nok til alle når dere er flere', 'Glass, bokser, pakker og annet som kjøpes hele, rundes nå opp når dere trenger mer enn en fjerdedel ekstra. Er dere 7, blir det f.eks. 2 glass saus og 2 pakker tacoskjell, ikke 1.'],
+    ['Mer korma-saus', 'Saritas chicken korma har fått riktigere mengde saus. Ett glass holder til rundt 4, så fra 6 personer står det 2 glass.'],
+  ]},
   {id:'2026-12-19b', title:'19. desember (del 2)', items:[
     ['Dagene dere handler til, blir husket', 'Har dere valgt bare noen dager under «Handle til», er de fortsatt valgt når telefonen har låst seg og siden lastes på nytt. Appen husker også hvilken uke dere så på og hvor langt ned på lista dere var. Valget glemmes når uka er over.'],
   ]},
